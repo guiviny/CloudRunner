@@ -1,0 +1,5 @@
+# Copie para .dev.vars e preencha. Nunca versione o .dev.vars.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# E-mails de administradores, separados por vírgula
+ADMIN_EMAILS=
