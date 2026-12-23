@@ -1,9 +1,11 @@
 import { applyD1Migrations, reset } from 'cloudflare:test'
 import { env as ambiente } from 'cloudflare:workers'
 import { beforeEach } from 'vitest'
-import { criarApp } from '#Api/App'
+import { controllers, criarApp } from '#Api/App'
 import type { Env } from '#Api/Common/Ambiente'
 import { montar } from '#Api/Extensions/InjecaoDeDependencia'
+import { acoesDe, rotaDe } from '#Api/Mvc/Atributos'
+import { respostasDe } from '#Api/OpenApi/GeradorOpenApi'
 import { Questao } from '#Domain/Entities/Questao'
 import { QuestaoRepository } from '#Infrastructure/Data/Repositories/QuestaoRepository'
 
@@ -24,6 +26,24 @@ export function usarBancoLimpo() {
   })
 }
 
+const documentadas = controllers.flatMap(({ classe }) =>
+  acoesDe(classe).map(({ acao, documentacao }) => ({
+    verbo: acao.verbo,
+    padrao: new RegExp(`^${rotaDe(classe)}${acao.caminho === '/' ? '' : acao.caminho.replace(/:\w+/g, '[^/]+')}$`),
+    respostas: respostasDe(classe, acao, documentacao),
+  })),
+)
+
+/** Falha se a API devolver algo diferente do que o Swagger declara. */
+function conferirComDocumentacao(metodo: string, caminho: string, status: number, texto: string) {
+  const rota = documentadas.find(d => d.verbo === metodo && d.padrao.test(caminho.split('?')[0]!))
+  if (!rota) return
+  const schema = rota.respostas.get(status)
+  if (schema === undefined) throw new Error(`${metodo} ${caminho} devolveu ${status}, que não está no Swagger`)
+  if (schema) schema.parse(JSON.parse(texto))
+  else if (texto) throw new Error(`${metodo} ${caminho} devolveu corpo, mas o Swagger diz que não há`)
+}
+
 export async function chamar(metodo: string, caminho: string, corpo?: unknown, cookie?: string) {
   const headers: Record<string, string> = { origin: 'https://app.test' } // como um navegador
   if (cookie) headers.cookie = cookie
@@ -34,6 +54,7 @@ export async function chamar(metodo: string, caminho: string, corpo?: unknown, c
     env,
   )
   const texto = await r.text()
+  conferirComDocumentacao(metodo, caminho, r.status, texto)
   return { status: r.status, corpo: texto ? JSON.parse(texto) : null, texto }
 }
 

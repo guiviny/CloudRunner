@@ -1,6 +1,6 @@
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { apagarSessao, gravarSessao, lerSessao, opcoesCookie } from '#Api/Common/CookieDeSessao'
-import { HttpGet, HttpPost, Route } from '#Api/Mvc/Atributos'
+import { EndpointSummary, HttpGet, HttpPost, Produces, Route } from '#Api/Mvc/Atributos'
 import { ControllerBase } from '#Api/Mvc/ControllerBase'
 import type { ContaService } from '#Application/Services/ContaService'
 import { ErroDeNegocio } from '#Domain/Exceptions/ErroDeNegocio'
@@ -15,6 +15,8 @@ export class AuthController extends ControllerBase {
   }
 
   @HttpGet('/google')
+  @EndpointSummary('Leva ao login do Google; abra como página, não com fetch')
+  @Produces(302)
   async entrarComGoogle() {
     const { estado, verificador, url } = await this.contas.prepararLogin(this.urlDeRetorno)
     setCookie(this.contexto, COOKIE_LOGIN, `${estado}.${verificador}`, {
@@ -26,6 +28,9 @@ export class AuthController extends ControllerBase {
   }
 
   @HttpGet('/google/retorno')
+  @EndpointSummary('Recebe o retorno do Google; não é chamada pelo front')
+  @Produces(302)
+  @Produces(401)
   async retornoDoGoogle() {
     const { req } = this.contexto
     const [estado, verificador] = getCookie(this.contexto, COOKIE_LOGIN)?.split('.') ?? []
@@ -40,6 +45,8 @@ export class AuthController extends ControllerBase {
   }
 
   @HttpPost('/sair')
+  @EndpointSummary('Encerra a sessão')
+  @Produces(204)
   async sair() {
     const token = lerSessao(this.contexto)
     if (token) await this.contas.sair(token)

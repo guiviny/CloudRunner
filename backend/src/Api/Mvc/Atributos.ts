@@ -16,16 +16,32 @@ export interface Acao {
   fontes: Fonte[]
 }
 
-type Classe = abstract new (...args: never[]) => object
+/** Usado só pela documentação OpenAPI. */
+export interface Documentacao {
+  resumo: string
+  respostas: Map<number, z.ZodType | null>
+  consome?: string
+}
+
+export type Classe = abstract new (...args: never[]) => object
 type Valores<F extends Fonte[]> = { [I in keyof F]: F[I] extends Fonte<infer S> ? z.output<S> : never }
 
 const rotas = new WeakMap<object, string>()
 const politicas = new WeakMap<object, Politica>()
 const acoes = new WeakMap<object, Acao>()
+const documentacoes = new WeakMap<object, Documentacao>()
 
 export const rotaDe = (controller: object) => rotas.get(controller)
 export const politicaDe = (controller: object) => politicas.get(controller)
-export const acaoDe = (metodo: object) => acoes.get(metodo)
+
+/** As ações de um controller, na ordem em que foram escritas. */
+export function acoesDe(controller: Classe) {
+  return Object.getOwnPropertyNames(controller.prototype).flatMap(nome => {
+    const metodo = Object.getOwnPropertyDescriptor(controller.prototype, nome)?.value
+    const acao = typeof metodo === 'function' ? acoes.get(metodo) : undefined
+    return acao ? [{ nome, metodo, acao, documentacao: documentacoes.get(metodo) }] : []
+  })
+}
 
 /** Caminho base do controller, depois de /api. */
 export const Route = (caminho: string) => (controller: Classe, _: ClassDecoratorContext) => {
@@ -59,3 +75,21 @@ export const HttpPost = http('POST')
 export const HttpPut = http('PUT')
 export const HttpPatch = http('PATCH')
 export const HttpDelete = http('DELETE')
+
+type Metodo = (...args: never[]) => Response | Promise<Response>
+
+const documentar = (alterar: (d: Documentacao) => void) => (metodo: Metodo, _: ClassMethodDecoratorContext) => {
+  const d = documentacoes.get(metodo) ?? { resumo: '', respostas: new Map() }
+  alterar(d)
+  documentacoes.set(metodo, d)
+}
+
+/** Frase curta que descreve a rota no Swagger. */
+export const EndpointSummary = (resumo: string) => documentar(d => { d.resumo = resumo })
+
+/** Resposta possível. Sem schema: corpo vazio ou, a partir de 400, o formato padrão de erro. */
+export const Produces = (status: number, schema: z.ZodType | null = null) =>
+  documentar(d => { d.respostas.set(status, schema) })
+
+/** Tipo do corpo quando ele não é JSON. */
+export const Consumes = (tipo: string) => documentar(d => { d.consome = tipo })

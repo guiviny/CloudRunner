@@ -22,6 +22,8 @@ Segue o padrão de uma solução ASP.NET com Clean Architecture:
     │   ├── Controllers/          # classes com @Route, @HttpGet, @Authorize
     │   ├── Mvc/                  # ControllerBase e os decorators
     │   ├── Requests/             # formato e validação dos dados recebidos
+    │   ├── Responses/            # formato das respostas, para o Swagger
+    │   ├── OpenApi/              # gera o Swagger
     │   ├── Middlewares/          # login, admin e tratamento de erros
     │   ├── Extensions/           # injeção de dependência
     │   └── Common/
@@ -66,6 +68,9 @@ Os atalhos ficam em `imports`, no `package.json`.
       }
 
       @HttpPut('/:id', FromRoute(IdRequest), FromBody(SalvarAvisoRequest))
+      @EndpointSummary('Edita um aviso')
+      @Produces(200, AvisoResponse)
+      @Produces(404)
       async editar({ id }: IdRequest, dados: SalvarAvisoRequest) {
         return this.ok(await this.avisos.editar(id, dados))
       }
@@ -77,6 +82,19 @@ Depois, registre em `src/Api/App.ts` com `mapearController`.
 - `@Authorize()` exige login e `@Authorize('Admin')` exige administrador. `@AllowAnonymous()` aceita todos, mas identifica quem estiver logado. **Sem nenhum deles, a rota é pública.**
 
 ## Rotas
+
+Com o servidor local ligado:
+
+- http://localhost:8787/api/docs: Swagger, para ver e testar as rotas
+- http://localhost:8787/api/openapi.json: a mesma documentação em OpenAPI 3.1, para gerar tipos e clientes
+
+Para gerar os tipos no frontend: `npx openapi-typescript http://localhost:8787/api/openapi.json -o ARQUIVO.ts`.
+
+Os dois endereços só existem no ambiente local. A documentação sai dos controllers: `@EndpointSummary`
+descreve a rota, `@Produces` declara cada resposta e os `Requests` definem a entrada. Os erros 400, 401 e 403
+de validação e login entram sozinhos. Os testes falham se a API responder algo diferente do declarado.
+
+Resumo:
 
 | Rota | Acesso | Função |
 |---|---|---|

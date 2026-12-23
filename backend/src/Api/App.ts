@@ -11,7 +11,20 @@ import { RankingController } from '#Api/Controllers/RankingController'
 import { SaudeController } from '#Api/Controllers/SaudeController'
 import { TopicosController } from '#Api/Controllers/TopicosController'
 import { erro, rotaNaoEncontrada, tratarErro } from '#Api/Middlewares/ErrosMiddleware'
-import { mapearController } from '#Api/Mvc/MapearController'
+import { controller, mapearController } from '#Api/Mvc/MapearController'
+import { documentacaoRotas } from '#Api/OpenApi/DocumentacaoRotas'
+
+/** Controllers e suas dependências. */
+export const controllers = [
+  controller(SaudeController, () => new SaudeController()),
+  controller(TopicosController, s => new TopicosController(s.estudo)),
+  controller(RankingController, s => new RankingController(s.provas)),
+  controller(EstudoController, s => new EstudoController(s.estudo)),
+  controller(ProvasController, s => new ProvasController(s.provas)),
+  controller(AuthController, s => new AuthController(s.contas)),
+  controller(ContaController, s => new ContaController(s.contas, s.provas)),
+  controller(QuestoesController, s => new QuestoesController(s.questoes)),
+]
 
 export function criarApp(montar: (env: Env) => Servicos) {
   const app = new Hono<Ambiente>().basePath('/api')
@@ -26,14 +39,7 @@ export function criarApp(montar: (env: Env) => Servicos) {
   app.notFound(rotaNaoEncontrada)
   app.onError(tratarErro)
 
-  // Controllers e suas dependências
-  mapearController(app, SaudeController, () => new SaudeController())
-  mapearController(app, TopicosController, s => new TopicosController(s.estudo))
-  mapearController(app, RankingController, s => new RankingController(s.provas))
-  mapearController(app, EstudoController, s => new EstudoController(s.estudo))
-  mapearController(app, ProvasController, s => new ProvasController(s.provas))
-  mapearController(app, AuthController, s => new AuthController(s.contas))
-  mapearController(app, ContaController, s => new ContaController(s.contas, s.provas))
-  mapearController(app, QuestoesController, s => new QuestoesController(s.questoes))
+  for (const c of controllers) mapearController(app, c)
+  app.route('/', documentacaoRotas(controllers))
   return app
 }
