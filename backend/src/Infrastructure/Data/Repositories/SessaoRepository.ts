@@ -1,4 +1,4 @@
-import type { Usuario } from '#Domain/Entities/Usuario'
+import { Usuario } from '#Domain/Entities/Usuario'
 import type { ISessaoRepository } from '#Domain/Interfaces/ISessaoRepository'
 
 /** Guarda só o hash do token: quem ler o banco não consegue usar as sessões. */
@@ -15,13 +15,14 @@ export class SessaoRepository implements ISessaoRepository {
   }
 
   async buscarUsuario(token: string, agora: number) {
-    return this.db
+    const l = await this.db
       .prepare(
         `SELECT u.id, u.email, u.apelido FROM sessoes s JOIN usuarios u ON u.id = s.usuario_id
          WHERE s.token_hash = ? AND s.expira_em > ?`,
       )
       .bind(await hash(token), agora)
-      .first<Usuario>()
+      .first<{ id: string; email: string; apelido: string }>()
+    return l && new Usuario(l.id, l.email, l.apelido)
   }
 
   async encerrar(token: string) {

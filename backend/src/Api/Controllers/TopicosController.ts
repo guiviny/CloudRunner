@@ -1,6 +1,15 @@
-import { Hono } from 'hono'
-import type { Ambiente } from '#Api/Common/Ambiente'
+import { HttpGet, Route } from '#Api/Mvc/Atributos'
+import { ControllerBase } from '#Api/Mvc/ControllerBase'
+import type { EstudoService } from '#Application/Services/EstudoService'
 
-export const TopicosController = new Hono<Ambiente>().get('/', async c =>
-  c.json({ topicos: await c.var.servicos.estudo.topicos() }),
-)
+@Route('/topicos')
+export class TopicosController extends ControllerBase {
+  constructor(private readonly estudo: EstudoService) {
+    super()
+  }
+
+  @HttpGet()
+  async listar() {
+    return this.ok({ topicos: await this.estudo.topicos() })
+  }
+}

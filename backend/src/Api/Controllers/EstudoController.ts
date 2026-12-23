@@ -1,14 +1,21 @@
-import { Hono } from 'hono'
-import type { Ambiente } from '#Api/Common/Ambiente'
-import { validar } from '#Api/Common/Validacao'
-import { SortearQuestoesRequest, ResponderQuestaoRequest } from '#Api/Requests/EstudoRequests'
+import { FromBody, FromQuery, HttpGet, HttpPost, Route } from '#Api/Mvc/Atributos'
+import { ControllerBase } from '#Api/Mvc/ControllerBase'
+import { ResponderQuestaoRequest, SortearQuestoesRequest } from '#Api/Requests/EstudoRequests'
+import type { EstudoService } from '#Application/Services/EstudoService'
 
-export const EstudoController = new Hono<Ambiente>()
-  .get('/questoes', validar('query', SortearQuestoesRequest), async c => {
-    const { quantidade, topico } = c.req.valid('query')
-    return c.json({ questoes: await c.var.servicos.estudo.sortear(quantidade, topico) })
-  })
-  .post('/respostas', validar('json', ResponderQuestaoRequest), async c => {
-    const r = c.req.valid('json')
-    return c.json(await c.var.servicos.estudo.responder(r.questaoId, r.alternativas))
-  })
+@Route('/estudo')
+export class EstudoController extends ControllerBase {
+  constructor(private readonly estudo: EstudoService) {
+    super()
+  }
+
+  @HttpGet('/questoes', FromQuery(SortearQuestoesRequest))
+  async sortear(filtro: SortearQuestoesRequest) {
+    return this.ok({ questoes: await this.estudo.sortear(filtro.quantidade, filtro.topico) })
+  }
+
+  @HttpPost('/respostas', FromBody(ResponderQuestaoRequest))
+  async responder(resposta: ResponderQuestaoRequest) {
+    return this.ok(await this.estudo.responder(resposta.questaoId, resposta.alternativas))
+  }
+}

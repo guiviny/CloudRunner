@@ -1,7 +1,16 @@
-import { Hono } from 'hono'
-import type { Ambiente } from '#Api/Common/Ambiente'
+import { HttpGet, Route } from '#Api/Mvc/Atributos'
+import { ControllerBase } from '#Api/Mvc/ControllerBase'
+import type { ProvaService } from '#Application/Services/ProvaService'
 
-export const RankingController = new Hono<Ambiente>().get('/', async c => {
-  c.header('cache-control', 'public, max-age=60')
-  return c.json({ ranking: await c.var.servicos.provas.ranking() })
-})
+@Route('/ranking')
+export class RankingController extends ControllerBase {
+  constructor(private readonly provas: ProvaService) {
+    super()
+  }
+
+  @HttpGet()
+  async listar() {
+    this.contexto.header('cache-control', 'public, max-age=60')
+    return this.ok({ ranking: await this.provas.ranking() })
+  }
+}

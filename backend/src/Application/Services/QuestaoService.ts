@@ -1,5 +1,5 @@
 import { questoesDoCsv } from '#Application/Common/LeitorCsv'
-import { type NovaQuestao, type DadosQuestao, criarQuestao } from '#Domain/Entities/Questao'
+import { type DadosQuestao, Questao } from '#Domain/Entities/Questao'
 import { ErroDeNegocio } from '#Domain/Exceptions/ErroDeNegocio'
 import type { IQuestaoRepository } from '#Domain/Interfaces/IQuestaoRepository'
 
@@ -15,12 +15,12 @@ export class QuestaoService {
   }
 
   async criar(dados: DadosQuestao, agora = Date.now()) {
-    const [id] = await this.questoes.salvarTodas([criarQuestao(dados)], agora)
+    const [id] = await this.questoes.salvarTodas([Questao.criar(dados)], agora)
     return id!
   }
 
   async editar(id: number, dados: DadosQuestao, agora = Date.now()) {
-    const novoId = await this.questoes.substituir(id, criarQuestao(dados), agora)
+    const novoId = await this.questoes.substituir(id, Questao.criar(dados), agora)
     if (novoId === null) throw new ErroDeNegocio('nao_encontrado', 'Questão não encontrada')
     return novoId
   }
@@ -37,10 +37,10 @@ export class QuestaoService {
       throw new ErroDeNegocio('invalido', `Importe no máximo ${MAXIMO_POR_IMPORTACAO} questões por vez`)
 
     const erros: string[] = []
-    const novas: NovaQuestao[] = []
+    const novas: Questao[] = []
     dados.forEach((d, i) => {
       try {
-        novas.push(criarQuestao(d))
+        novas.push(Questao.criar(d))
       } catch (e) {
         if (!(e instanceof ErroDeNegocio)) throw e
         erros.push(`questão ${i + 1}: ${e.detalhes?.join('; ') ?? e.message}`)

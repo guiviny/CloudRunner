@@ -8,3 +8,6 @@ export const SortearQuestoesRequest = z.object({
 })
 
 export const ResponderQuestaoRequest = z.object({ questaoId: z.number().int().positive(), alternativas: alternativasMarcadas })
+
+export type SortearQuestoesRequest = z.infer<typeof SortearQuestoesRequest>
+export type ResponderQuestaoRequest = z.infer<typeof ResponderQuestaoRequest>

@@ -4,7 +4,7 @@ import { beforeEach } from 'vitest'
 import { criarApp } from '#Api/App'
 import type { Env } from '#Api/Common/Ambiente'
 import { montar } from '#Api/Extensions/InjecaoDeDependencia'
-import { criarQuestao } from '#Domain/Entities/Questao'
+import { Questao } from '#Domain/Entities/Questao'
 import { QuestaoRepository } from '#Infrastructure/Data/Repositories/QuestaoRepository'
 
 export const env = ambiente as unknown as Env & { MIGRACOES: Parameters<typeof applyD1Migrations>[1] }
@@ -51,7 +51,7 @@ export async function entrar(email: string): Promise<string> {
 export async function semear(porTopico: Record<string, number>) {
   const novas = Object.entries(porTopico).flatMap(([topico, n]) =>
     Array.from({ length: n }, (_, i) =>
-      criarQuestao({
+      Questao.criar({
         topico,
         enunciado: `${topico} ${i}`,
         alternativas: [

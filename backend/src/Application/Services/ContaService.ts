@@ -1,6 +1,6 @@
 import { tokenAleatorio, desafioPkce } from '#Application/Common/Tokens'
 import type { ILoginProvider } from '#Application/Interfaces/ILoginProvider'
-import { type Usuario, validarApelido, apelidoInicial } from '#Domain/Entities/Usuario'
+import { Usuario } from '#Domain/Entities/Usuario'
 import { ErroDeNegocio } from '#Domain/Exceptions/ErroDeNegocio'
 import type { ISessaoRepository } from '#Domain/Interfaces/ISessaoRepository'
 import type { IUsuarioRepository } from '#Domain/Interfaces/IUsuarioRepository'
@@ -29,7 +29,7 @@ export class ContaService {
   /** Conclui o login e devolve o token da nova sessão. */
   async entrar(codigo: string, verificador: string, retorno: string, agora = Date.now()): Promise<string> {
     const { googleId, email } = await this.login.identificar({ codigo, verificador, retorno })
-    const usuario = await this.usuarios.buscarOuCriar(googleId, email.toLowerCase(), apelidoInicial(), agora)
+    const usuario = await this.usuarios.buscarOuCriar(googleId, email.toLowerCase(), Usuario.gerarApelido(), agora)
     const token = tokenAleatorio()
     await this.sessoes.criar(token, usuario.id, agora + DURACAO_SESSAO_MS, agora)
     return token
@@ -48,10 +48,10 @@ export class ContaService {
   }
 
   async mudarApelido(usuario: Usuario, apelido: string) {
-    const novo = validarApelido(apelido)
-    if (!(await this.usuarios.mudarApelido(usuario.id, novo)))
+    usuario.mudarApelido(apelido)
+    if (!(await this.usuarios.mudarApelido(usuario.id, usuario.apelido)))
       throw new ErroDeNegocio('conflito', 'Este apelido já está em uso')
-    return novo
+    return usuario.apelido
   }
 
   /** Apaga também sessões e provas (LGPD). */

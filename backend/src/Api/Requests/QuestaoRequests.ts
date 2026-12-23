@@ -8,3 +8,6 @@ export const SalvarQuestaoRequest = z.object({
   alternativas: z.array(z.object({ texto: z.string().max(1000), correta: z.boolean() })),
   explicacao: z.string().max(5000).optional(),
 })
+
+export type ListarQuestoesRequest = z.infer<typeof ListarQuestoesRequest>
+export type SalvarQuestaoRequest = z.infer<typeof SalvarQuestaoRequest>

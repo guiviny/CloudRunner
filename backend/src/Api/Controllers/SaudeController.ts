@@ -1,4 +1,10 @@
-import { Hono } from 'hono'
-import type { Ambiente } from '#Api/Common/Ambiente'
+import { HttpGet, Route } from '#Api/Mvc/Atributos'
+import { ControllerBase } from '#Api/Mvc/ControllerBase'
 
-export const SaudeController = new Hono<Ambiente>().get('/', c => c.json({ ok: true }))
+@Route('/saude')
+export class SaudeController extends ControllerBase {
+  @HttpGet()
+  verificar() {
+    return this.ok({ ok: true })
+  }
+}

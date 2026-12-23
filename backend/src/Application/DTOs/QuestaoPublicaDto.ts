@@ -2,20 +2,16 @@ import { embaralhar } from '#Domain/Common/Embaralhar'
 import type { Alternativa, Questao } from '#Domain/Entities/Questao'
 
 /** O que o aluno recebe: sem gabarito e sem explicação. */
-export interface QuestaoPublica {
-  id: number
-  topico: string
-  enunciado: string
-  alternativas: Alternativa[]
-  quantidadeCorretas: number
-}
+export class QuestaoPublicaDto {
+  private constructor(
+    readonly id: number,
+    readonly topico: string,
+    readonly enunciado: string,
+    readonly alternativas: Alternativa[],
+    readonly quantidadeCorretas: number,
+  ) {}
 
-export function ocultarGabarito(q: Questao): QuestaoPublica {
-  return {
-    id: q.id,
-    topico: q.topico,
-    enunciado: q.enunciado,
-    alternativas: embaralhar(q.alternativas),
-    quantidadeCorretas: q.corretas.length,
+  static de(q: Questao): QuestaoPublicaDto {
+    return new QuestaoPublicaDto(q.id, q.topico, q.enunciado, embaralhar(q.alternativas), q.corretas.length)
   }
 }

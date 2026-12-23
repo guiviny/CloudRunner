@@ -19,7 +19,8 @@ Segue o padrão de uma solução ASP.NET com Clean Architecture:
     ├── Api/                      # HTTP: único lugar que usa Hono
     │   ├── Program.ts            # entrada do Worker
     │   ├── App.ts                # middlewares e controllers
-    │   ├── Controllers/
+    │   ├── Controllers/          # classes com @Route, @HttpGet, @Authorize
+    │   ├── Mvc/                  # ControllerBase e os decorators
     │   ├── Requests/             # formato e validação dos dados recebidos
     │   ├── Middlewares/          # login, admin e tratamento de erros
     │   ├── Extensions/           # injeção de dependência
@@ -30,9 +31,8 @@ Segue o padrão de uma solução ASP.NET com Clean Architecture:
     │   ├── DTOs/
     │   └── Common/
     ├── Domain/                   # regras de negócio, sem dependências
-    │   ├── Entities/
+    │   ├── Entities/             # classes com as regras
     │   ├── ValueObjects/
-    │   ├── Services/
     │   ├── Interfaces/           # contratos dos repositórios
     │   ├── Constants/
     │   ├── Exceptions/
@@ -55,6 +55,26 @@ Segue o padrão de uma solução ASP.NET com Clean Architecture:
 `tests/ArchitectureTests` falha se essas regras forem quebradas. Os imports usam o
 nome da camada, como um `using`: `import { ProvaService } from '#Application/Services/ProvaService'`.
 Os atalhos ficam em `imports`, no `package.json`.
+
+### Criar um controller
+
+    @Route('/avisos')
+    @Authorize('Admin')
+    export class AvisosController extends ControllerBase {
+      constructor(private readonly avisos: AvisoService) {
+        super()
+      }
+
+      @HttpPut('/:id', FromRoute(IdRequest), FromBody(SalvarAvisoRequest))
+      async editar({ id }: IdRequest, dados: SalvarAvisoRequest) {
+        return this.ok(await this.avisos.editar(id, dados))
+      }
+    }
+
+Depois, registre em `src/Api/App.ts` com `mapearController`.
+
+- As fontes (`FromRoute`, `FromQuery`, `FromBody`) seguem a ordem dos parâmetros. Os dados chegam validados, e o TypeScript acusa tipos trocados.
+- `@Authorize()` exige login e `@Authorize('Admin')` exige administrador. `@AllowAnonymous()` aceita todos, mas identifica quem estiver logado. **Sem nenhum deles, a rota é pública.**
 
 ## Rotas
 

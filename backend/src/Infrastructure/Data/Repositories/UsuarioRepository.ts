@@ -1,18 +1,18 @@
-import type { Usuario } from '#Domain/Entities/Usuario'
+import { Usuario } from '#Domain/Entities/Usuario'
 import type { IUsuarioRepository } from '#Domain/Interfaces/IUsuarioRepository'
 
 export class UsuarioRepository implements IUsuarioRepository {
   constructor(private readonly db: D1Database) {}
 
   async buscarOuCriar(googleId: string, email: string, apelido: string, agora: number) {
-    const usuario = await this.db
+    const l = await this.db
       .prepare(
         `INSERT INTO usuarios (id, google_id, email, apelido, criado_em) VALUES (?, ?, ?, ?, ?)
          ON CONFLICT (google_id) DO UPDATE SET email = excluded.email RETURNING id, email, apelido`,
       )
       .bind(crypto.randomUUID(), googleId, email, apelido, agora)
-      .first<Usuario>()
-    return usuario!
+      .first<{ id: string; email: string; apelido: string }>()
+    return new Usuario(l!.id, l!.email, l!.apelido)
   }
 
   async mudarApelido(id: string, apelido: string) {

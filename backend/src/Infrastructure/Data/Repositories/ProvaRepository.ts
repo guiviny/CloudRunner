@@ -1,4 +1,4 @@
-import type { Prova } from '#Domain/Entities/Prova'
+import { Prova } from '#Domain/Entities/Prova'
 import type { IProvaRepository } from '#Domain/Interfaces/IProvaRepository'
 import type { PosicaoRanking } from '#Domain/ValueObjects/PosicaoRanking'
 import type { Resultado } from '#Domain/ValueObjects/Resultado'
@@ -27,16 +27,7 @@ export class ProvaRepository implements IProvaRepository {
       .prepare('SELECT id, usuario_id, questoes, iniciada_em, expira_em, finalizada_em FROM provas WHERE id = ?')
       .bind(id)
       .first<Linha>()
-    return (
-      l && {
-        id: l.id,
-        usuarioId: l.usuario_id,
-        questoes: JSON.parse(l.questoes),
-        iniciadaEm: l.iniciada_em,
-        expiraEm: l.expira_em,
-        finalizadaEm: l.finalizada_em,
-      }
-    )
+    return l && new Prova(l.id, l.usuario_id, JSON.parse(l.questoes), l.iniciada_em, l.expira_em, l.finalizada_em)
   }
 
   async finalizar(id: string, r: Resultado, agora: number) {

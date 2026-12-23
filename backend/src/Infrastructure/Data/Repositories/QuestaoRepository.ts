@@ -1,4 +1,4 @@
-import type { NovaQuestao, Questao } from '#Domain/Entities/Questao'
+import { Questao } from '#Domain/Entities/Questao'
 import type { IQuestaoRepository } from '#Domain/Interfaces/IQuestaoRepository'
 
 interface Linha {
@@ -12,11 +12,8 @@ interface Linha {
 
 const COLUNAS = 'q.id, q.topico, q.enunciado, q.alternativas, q.corretas, q.explicacao'
 
-const paraQuestao = (l: Linha): Questao => ({
-  ...l,
-  alternativas: JSON.parse(l.alternativas),
-  corretas: JSON.parse(l.corretas),
-})
+const paraQuestao = (l: Linha) =>
+  new Questao(l.id, l.topico, l.enunciado, JSON.parse(l.alternativas), JSON.parse(l.corretas), l.explicacao)
 
 // Listas vão como um único parâmetro JSON: o D1 aceita no máximo 100 parâmetros por consulta.
 export class QuestaoRepository implements IQuestaoRepository {
@@ -69,7 +66,7 @@ export class QuestaoRepository implements IQuestaoRepository {
     }
   }
 
-  async salvarTodas(questoes: NovaQuestao[], agora: number) {
+  async salvarTodas(questoes: Questao[], agora: number) {
     const { results } = await this.db
       .prepare(
         `INSERT INTO questoes (topico, enunciado, alternativas, corretas, explicacao, criada_em)
@@ -81,7 +78,7 @@ export class QuestaoRepository implements IQuestaoRepository {
     return results.map(r => r.id)
   }
 
-  async substituir(id: number, nova: NovaQuestao, agora: number) {
+  async substituir(id: number, nova: Questao, agora: number) {
     // batch é uma transação: ou cria a nova e desativa a antiga, ou nada muda
     const [criada] = await this.db.batch<{ id: number }>([
       this.db

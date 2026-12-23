@@ -11,6 +11,7 @@ import { RankingController } from '#Api/Controllers/RankingController'
 import { SaudeController } from '#Api/Controllers/SaudeController'
 import { TopicosController } from '#Api/Controllers/TopicosController'
 import { erro, rotaNaoEncontrada, tratarErro } from '#Api/Middlewares/ErrosMiddleware'
+import { mapearController } from '#Api/Mvc/MapearController'
 
 export function criarApp(montar: (env: Env) => Servicos) {
   const app = new Hono<Ambiente>().basePath('/api')
@@ -25,14 +26,14 @@ export function criarApp(montar: (env: Env) => Servicos) {
   app.notFound(rotaNaoEncontrada)
   app.onError(tratarErro)
 
-  // Controllers
-  app.route('/saude', SaudeController)
-  app.route('/topicos', TopicosController)
-  app.route('/ranking', RankingController)
-  app.route('/estudo', EstudoController)
-  app.route('/provas', ProvasController)
-  app.route('/auth', AuthController)
-  app.route('/eu', ContaController)
-  app.route('/admin/questoes', QuestoesController)
+  // Controllers e suas dependências
+  mapearController(app, SaudeController, () => new SaudeController())
+  mapearController(app, TopicosController, s => new TopicosController(s.estudo))
+  mapearController(app, RankingController, s => new RankingController(s.provas))
+  mapearController(app, EstudoController, s => new EstudoController(s.estudo))
+  mapearController(app, ProvasController, s => new ProvasController(s.provas))
+  mapearController(app, AuthController, s => new AuthController(s.contas))
+  mapearController(app, ContaController, s => new ContaController(s.contas, s.provas))
+  mapearController(app, QuestoesController, s => new QuestoesController(s.questoes))
   return app
 }

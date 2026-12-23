@@ -22,9 +22,3 @@ export type Ambiente = {
   Bindings: Env
   Variables: { servicos: Servicos; usuario: Usuario | null }
 }
-
-/** Rotas que passaram por exigirLogin. */
-export type AmbienteLogado = {
-  Bindings: Env
-  Variables: { servicos: Servicos; usuario: Usuario }
-}

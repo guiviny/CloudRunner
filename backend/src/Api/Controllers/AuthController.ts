@@ -1,33 +1,53 @@
-import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
-import type { Ambiente } from '#Api/Common/Ambiente'
-import { lerSessao, gravarSessao, apagarSessao, opcoesCookie } from '#Api/Common/CookieDeSessao'
+import { apagarSessao, gravarSessao, lerSessao, opcoesCookie } from '#Api/Common/CookieDeSessao'
+import { HttpGet, HttpPost, Route } from '#Api/Mvc/Atributos'
+import { ControllerBase } from '#Api/Mvc/ControllerBase'
+import type { ContaService } from '#Application/Services/ContaService'
 import { ErroDeNegocio } from '#Domain/Exceptions/ErroDeNegocio'
 
 const COOKIE_LOGIN = 'login'
 const CAMINHO = '/api/auth'
-const retorno = (url: string) => `${new URL(url).origin}${CAMINHO}/google/retorno`
 
-export const AuthController = new Hono<Ambiente>()
-  .get('/google', async c => {
-    const { estado, verificador, url } = await c.var.servicos.contas.prepararLogin(retorno(c.req.url))
-    setCookie(c, COOKIE_LOGIN, `${estado}.${verificador}`, { ...opcoesCookie(c), path: CAMINHO, maxAge: 600 })
-    return c.redirect(url)
-  })
-  .get('/google/retorno', async c => {
-    const [estado, verificador] = getCookie(c, COOKIE_LOGIN)?.split('.') ?? []
-    deleteCookie(c, COOKIE_LOGIN, { path: CAMINHO })
+@Route('/auth')
+export class AuthController extends ControllerBase {
+  constructor(private readonly contas: ContaService) {
+    super()
+  }
+
+  @HttpGet('/google')
+  async entrarComGoogle() {
+    const { estado, verificador, url } = await this.contas.prepararLogin(this.urlDeRetorno)
+    setCookie(this.contexto, COOKIE_LOGIN, `${estado}.${verificador}`, {
+      ...opcoesCookie(this.contexto),
+      path: CAMINHO,
+      maxAge: 600,
+    })
+    return this.redirecionar(url)
+  }
+
+  @HttpGet('/google/retorno')
+  async retornoDoGoogle() {
+    const { req } = this.contexto
+    const [estado, verificador] = getCookie(this.contexto, COOKIE_LOGIN)?.split('.') ?? []
+    deleteCookie(this.contexto, COOKIE_LOGIN, { path: CAMINHO })
     // O estado prova que este retorno pertence a um login iniciado neste navegador
-    if (!estado || !verificador || c.req.query('state') !== estado)
+    if (!estado || !verificador || req.query('state') !== estado)
       throw new ErroDeNegocio('nao_autenticado', 'Login expirado. Tente novamente')
-    const codigo = c.req.query('code')
-    if (!codigo) return c.redirect('/?login=cancelado')
-    gravarSessao(c, await c.var.servicos.contas.entrar(codigo, verificador, retorno(c.req.url)))
-    return c.redirect('/')
-  })
-  .post('/sair', async c => {
-    const token = lerSessao(c)
-    if (token) await c.var.servicos.contas.sair(token)
-    apagarSessao(c)
-    return c.body(null, 204)
-  })
+    const codigo = req.query('code')
+    if (!codigo) return this.redirecionar('/?login=cancelado')
+    gravarSessao(this.contexto, await this.contas.entrar(codigo, verificador, this.urlDeRetorno))
+    return this.redirecionar('/')
+  }
+
+  @HttpPost('/sair')
+  async sair() {
+    const token = lerSessao(this.contexto)
+    if (token) await this.contas.sair(token)
+    apagarSessao(this.contexto)
+    return this.semConteudo()
+  }
+
+  private get urlDeRetorno() {
+    return `${new URL(this.contexto.req.url).origin}${CAMINHO}/google/retorno`
+  }
+}
