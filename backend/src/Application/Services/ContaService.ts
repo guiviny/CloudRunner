@@ -23,11 +23,18 @@ export class ContaService {
 
   /** Conclui o login e devolve o token da nova sessão. */
   async entrar(codigo: string, verificador: string, retorno: string, agora = Date.now()): Promise<string> {
-    const { googleId, email } = await this.login.identificar({ codigo, verificador, retorno })
+    const { googleId, email, nome } = await this.login.identificar({ codigo, verificador, retorno })
     const usuario = await this.usuarios.buscarOuCriar(googleId, email.toLowerCase(), Usuario.gerarApelido(), agora)
+    if (nome && usuario.temApelidoProvisorio) await this.usarNomeComoApelido(usuario, nome)
     const token = tokenAleatorio()
     await this.sessoes.criar(token, usuario.id, agora + DURACAO_SESSAO_MS, agora)
     return token
+  }
+
+  /** Tenta as sugestões em ordem, porque o apelido não se repete. Se nenhuma servir, fica o provisório. */
+  private async usarNomeComoApelido(usuario: Usuario, nome: string) {
+    for (const sugestao of Usuario.sugerirApelidos(nome))
+      if (await this.usuarios.mudarApelido(usuario.id, sugestao)) return
   }
 
   usuarioDaSessao(token: string, agora = Date.now()) {

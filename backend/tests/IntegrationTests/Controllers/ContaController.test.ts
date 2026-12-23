@@ -21,6 +21,16 @@ describe('conta', () => {
     expect((await chamar('GET', '/eu', undefined, await entrar('ana@x.test'))).corpo.apelido).toBe('Ana')
   })
 
+  it('usa o nome do Google como apelido, sem repetir nem desfazer a escolha do aluno', async () => {
+    const apelido = async (codigo: string) => (await chamar('GET', '/eu', undefined, await entrar(codigo))).corpo.apelido
+    expect(await apelido('ana@x.test')).toMatch(/^Aluno-/)
+    expect(await apelido('ana@x.test|Ana Souza Lima')).toBe('Ana L.')
+    expect(await apelido('outra@x.test|Ana Lopes')).toMatch(/^Ana L\. \d{4}$/)
+
+    await chamar('PATCH', '/eu', { apelido: 'Aninha' }, await entrar('ana@x.test'))
+    expect(await apelido('ana@x.test|Ana Souza Lima')).toBe('Aninha')
+  })
+
   it('sessão expira e o token não fica legível no banco', async () => {
     const ana = await entrar('ana@x.test')
     const linha = await env.DB.prepare('SELECT token_hash FROM sessoes').first<{ token_hash: string }>()
@@ -52,7 +62,7 @@ describe('conta', () => {
         trocado = init.body as URLSearchParams
         return Response.json({ access_token: 't' })
       }
-      return Response.json({ sub: '1', email: 'admin@escola.test', email_verified: verificado })
+      return Response.json({ sub: '1', email: 'admin@escola.test', email_verified: verificado, name: 'Rita Alves' })
     })
     const tentar = async () => {
       const inicio = await worker.request('https://app.test/api/auth/google', {}, env)
@@ -67,6 +77,7 @@ describe('conta', () => {
     }
     const { r, desafio } = await tentar()
     expect(r.status).toBe(302)
+    expect(await env.DB.prepare('SELECT apelido FROM usuarios').first('apelido')).toBe('Rita A.')
     expect(r.headers.getSetCookie().join()).toContain('sessao=')
     const resumo = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(trocado!.get('code_verifier')!)))
     expect(desafio).toBe(btoa(String.fromCharCode(...resumo)).replaceAll('+', '-').replaceAll('/', '_').replace('=', ''))

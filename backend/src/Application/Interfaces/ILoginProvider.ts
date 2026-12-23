@@ -4,5 +4,7 @@ export interface ILoginProvider {
   identificar(dados: { codigo: string; verificador: string; retorno: string }): Promise<{
     googleId: string
     email: string
+    /** Usado só para sugerir o apelido; não é guardado. */
+    nome?: string
   }>
 }

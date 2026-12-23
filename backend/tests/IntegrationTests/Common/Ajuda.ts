@@ -11,11 +11,14 @@ import { QuestaoRepository } from '#Infrastructure/Data/Repositories/QuestaoRepo
 
 export const env = ambiente as unknown as Env & { MIGRACOES: Parameters<typeof applyD1Migrations>[1] }
 
-/** Google falso: o "código" recebido no retorno é o próprio e-mail da pessoa. */
+/** Google falso: o "código" recebido no retorno é o e-mail da pessoa e, se houver, o nome: "ana@x.test|Ana Lima". */
 export const app = criarApp(e =>
   montar(e, {
     urlDeLogin: d => `https://google.test/?state=${d.estado}`,
-    identificar: async d => ({ googleId: `g-${d.codigo}`, email: d.codigo }),
+    identificar: async d => {
+      const [email, nome] = d.codigo.split('|')
+      return { googleId: `g-${email}`, email: email!, nome }
+    },
   }),
 )
 

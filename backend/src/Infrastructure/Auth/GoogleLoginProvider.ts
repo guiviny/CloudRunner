@@ -13,7 +13,7 @@ export class GoogleLoginProvider implements ILoginProvider {
       client_id: this.clientId,
       redirect_uri: retorno,
       response_type: 'code',
-      scope: 'openid email',
+      scope: 'openid email profile',
       state: estado,
       code_challenge: desafio,
       code_challenge_method: 'S256',
@@ -40,10 +40,10 @@ export class GoogleLoginProvider implements ILoginProvider {
       headers: { authorization: `Bearer ${access_token}` },
     })
     if (!resposta.ok) throw new ErroDeNegocio('nao_autenticado', 'Não foi possível obter sua conta do Google')
-    const perfil = await resposta.json<{ sub: string; email?: string; email_verified?: boolean }>()
+    const perfil = await resposta.json<{ sub: string; email?: string; email_verified?: boolean; name?: string }>()
     // O e-mail define quem é admin, então precisa ser verificado
     if (!perfil.email || perfil.email_verified !== true)
       throw new ErroDeNegocio('nao_autenticado', 'Sua conta do Google precisa ter um e-mail verificado')
-    return { googleId: perfil.sub, email: perfil.email }
+    return { googleId: perfil.sub, email: perfil.email, nome: perfil.name }
   }
 }

@@ -144,6 +144,9 @@ Para mais de uma correta, use `a c`. São aceitas alternativas até `alternativa
 2. Cadastre os retornos `http://localhost:8787/api/auth/google/retorno` e `https://SEU-DOMINIO/api/auth/google/retorno`.
 3. Copie `.dev.vars.example` para `.dev.vars` e preencha. Quem estiver em `ADMIN_EMAILS` é dono.
 
+No primeiro login, o apelido sai do nome da conta Google: "Maria Souza Lima" vira "Maria L.", porque o
+ranking é público. O nome completo não é guardado, e o aluno pode trocar o apelido quando quiser.
+
 ## Publicar
 
     npx wrangler login
