@@ -84,7 +84,7 @@ export async function semear(porTopico: Record<string, number>) {
       }),
     ),
   )
-  return new QuestaoRepository(env.DB).salvarTodas(novas, 1)
+  return new QuestaoRepository(env.DB).salvarTodas(novas, null, 1)
 }
 
 /** Responde certo nas primeiras `acertos` questões e deixa as demais em branco. */

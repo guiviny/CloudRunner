@@ -1,5 +1,5 @@
 # Copie para .dev.vars e preencha. Nunca versione o .dev.vars.
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
-# E-mails de administradores, separados por vírgula
+# E-mails dos donos, separados por vírgula. Os demais admins são adicionados pelo painel
 ADMIN_EMAILS=

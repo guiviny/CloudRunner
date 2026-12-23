@@ -79,7 +79,7 @@ Os atalhos ficam em `imports`, no `package.json`.
 Depois, registre em `src/Api/App.ts` com `mapearController`.
 
 - As fontes (`FromRoute`, `FromQuery`, `FromBody`) seguem a ordem dos parâmetros. Os dados chegam validados, e o TypeScript acusa tipos trocados.
-- `@Authorize()` exige login e `@Authorize('Admin')` exige administrador. `@AllowAnonymous()` aceita todos, mas identifica quem estiver logado. **Sem nenhum deles, a rota é pública.**
+- `@Authorize()` exige login, `@Authorize('Admin')` exige administrador e `@Authorize('Dono')` exige dono. `@AllowAnonymous()` aceita todos, mas identifica quem estiver logado. **Sem nenhum deles, a rota é pública.**
 
 ## Rotas
 
@@ -111,6 +111,8 @@ Resumo:
 | `GET/POST /api/admin/questoes` | admin | Listar (`?pagina=&topico=`) e criar |
 | `PUT/DELETE /api/admin/questoes/:id` | admin | Editar (gera novo id) e excluir |
 | `POST /api/admin/questoes/importar` | admin | Importar CSV (`content-type: text/csv`) |
+| `GET/POST /api/admin/equipe` | dono | Listar a equipe e adicionar admin por `{email}` |
+| `DELETE /api/admin/equipe/:id` | dono | Remover admin |
 
 Erros: `{"erro": {"codigo", "mensagem", "detalhes"}}`.
 
@@ -119,6 +121,13 @@ Erros: `{"erro": {"codigo", "mensagem", "detalhes"}}`.
 - Prova: até 65 questões, no ritmo de 65 em 90 minutos. Cada acerto vale 10 pontos.
 - Ranking: só provas com login, 10 questões ou mais e entregues no prazo. Conta a melhor prova de cada dia.
 - As constantes ficam em `src/Domain/Constants/RegrasDaProva.ts`.
+
+## Donos e admins
+
+- **Dono:** e-mails em `ADMIN_EMAILS`. Cuida das questões e da equipe, e não pode ser removido pelo painel.
+- **Admin:** adicionado por um dono, pelo e-mail Google. Só cuida das questões. O acesso vale assim que a pessoa entra e cai na hora se ela for removida.
+
+Cada questão guarda quem salvou aquela versão (`autor`, na listagem do admin).
 
 ## CSV
 
@@ -133,7 +142,7 @@ Para mais de uma correta, use `a c`. São aceitas alternativas até `alternativa
 
 1. No Google Cloud Console, crie um cliente OAuth do tipo "Aplicativo da Web".
 2. Cadastre os retornos `http://localhost:8787/api/auth/google/retorno` e `https://SEU-DOMINIO/api/auth/google/retorno`.
-3. Copie `.dev.vars.example` para `.dev.vars` e preencha. Quem estiver em `ADMIN_EMAILS` acessa o admin.
+3. Copie `.dev.vars.example` para `.dev.vars` e preencha. Quem estiver em `ADMIN_EMAILS` é dono.
 
 ## Publicar
 

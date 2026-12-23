@@ -11,6 +11,7 @@ export const PaginaDeQuestoesResponse = z
         alternativas: z.array(AlternativaResponse),
         corretas: z.array(z.string()),
         explicacao: z.string(),
+        autor: z.string().nullable().describe('Apelido de quem salvou esta versão; null se desconhecido'),
       }),
     ),
     total: inteiro,

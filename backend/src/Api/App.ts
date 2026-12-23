@@ -4,6 +4,7 @@ import { csrf } from 'hono/csrf'
 import type { Env, Servicos, Ambiente } from '#Api/Common/Ambiente'
 import { AuthController } from '#Api/Controllers/AuthController'
 import { ContaController } from '#Api/Controllers/ContaController'
+import { EquipeController } from '#Api/Controllers/EquipeController'
 import { EstudoController } from '#Api/Controllers/EstudoController'
 import { ProvasController } from '#Api/Controllers/ProvasController'
 import { QuestoesController } from '#Api/Controllers/QuestoesController'
@@ -22,8 +23,9 @@ export const controllers = [
   controller(EstudoController, s => new EstudoController(s.estudo)),
   controller(ProvasController, s => new ProvasController(s.provas)),
   controller(AuthController, s => new AuthController(s.contas)),
-  controller(ContaController, s => new ContaController(s.contas, s.provas)),
+  controller(ContaController, s => new ContaController(s.contas, s.equipe, s.provas)),
   controller(QuestoesController, s => new QuestoesController(s.questoes)),
+  controller(EquipeController, s => new EquipeController(s.equipe)),
 ]
 
 export function criarApp(montar: (env: Env) => Servicos) {

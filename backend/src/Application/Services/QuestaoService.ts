@@ -14,13 +14,13 @@ export class QuestaoService {
     return { ...r, pagina, paginas: Math.ceil(r.total / POR_PAGINA) }
   }
 
-  async criar(dados: DadosQuestao, agora = Date.now()) {
-    const [id] = await this.questoes.salvarTodas([Questao.criar(dados)], agora)
+  async criar(dados: DadosQuestao, autorId: string, agora = Date.now()) {
+    const [id] = await this.questoes.salvarTodas([Questao.criar(dados)], autorId, agora)
     return id!
   }
 
-  async editar(id: number, dados: DadosQuestao, agora = Date.now()) {
-    const novoId = await this.questoes.substituir(id, Questao.criar(dados), agora)
+  async editar(id: number, dados: DadosQuestao, autorId: string, agora = Date.now()) {
+    const novoId = await this.questoes.substituir(id, Questao.criar(dados), autorId, agora)
     if (novoId === null) throw new ErroDeNegocio('nao_encontrado', 'Questão não encontrada')
     return novoId
   }
@@ -30,7 +30,7 @@ export class QuestaoService {
   }
 
   /** Importa tudo ou nada, apontando todas as questões com problema. */
-  async importarCsv(texto: string, agora = Date.now()) {
+  async importarCsv(texto: string, autorId: string, agora = Date.now()) {
     const dados = questoesDoCsv(texto)
     if (!dados.length) throw new ErroDeNegocio('invalido', 'O CSV não tem questões')
     if (dados.length > MAXIMO_POR_IMPORTACAO)
@@ -47,6 +47,6 @@ export class QuestaoService {
       }
     })
     if (erros.length) throw new ErroDeNegocio('invalido', 'CSV inválido', erros)
-    return (await this.questoes.salvarTodas(novas, agora)).length
+    return (await this.questoes.salvarTodas(novas, autorId, agora)).length
   }
 }

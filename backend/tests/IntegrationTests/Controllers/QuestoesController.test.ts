@@ -26,7 +26,7 @@ describe('admin', () => {
     const novo = (await chamar('PUT', `/admin/questoes/${id}`, { ...questao, enunciado: 'Editada' }, admin)).corpo.id
     const lista = (await chamar('GET', '/admin/questoes?topico=S3', undefined, admin)).corpo
     expect(lista).toMatchObject({ total: 1, pagina: 1, paginas: 1 })
-    expect(lista.questoes[0]).toMatchObject({ id: novo, enunciado: 'Editada', explicacao: 'x' })
+    expect(lista.questoes[0]).toMatchObject({ id: novo, enunciado: 'Editada', explicacao: 'x', autor: (await chamar('GET', '/eu', undefined, admin)).corpo.apelido })
     expect((await chamar('PUT', `/admin/questoes/${id}`, questao, admin)).status).toBe(404)
     expect((await chamar('DELETE', `/admin/questoes/${novo}`, undefined, admin)).status).toBe(204)
     expect((await chamar('DELETE', `/admin/questoes/${novo}`, undefined, admin)).status).toBe(404)

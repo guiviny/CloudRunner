@@ -36,7 +36,7 @@ export class QuestoesController extends ControllerBase {
   @EndpointSummary('Cadastra uma questão')
   @Produces(201, QuestaoSalvaResponse)
   async criar(dados: SalvarQuestaoRequest) {
-    return this.criado({ id: await this.questoes.criar(dados) })
+    return this.criado({ id: await this.questoes.criar(dados, this.usuario.id) })
   }
 
   /** O corpo é o próprio arquivo CSV (content-type: text/csv). */
@@ -46,7 +46,7 @@ export class QuestoesController extends ControllerBase {
   @Produces(400)
   @Consumes('text/csv')
   async importar() {
-    return this.criado({ importadas: await this.questoes.importarCsv(await this.contexto.req.text()) })
+    return this.criado({ importadas: await this.questoes.importarCsv(await this.contexto.req.text(), this.usuario.id) })
   }
 
   /** Editar gera uma nova versão, por isso a resposta traz o novo id. */
@@ -55,7 +55,7 @@ export class QuestoesController extends ControllerBase {
   @Produces(200, QuestaoSalvaResponse)
   @Produces(404)
   async editar({ id }: IdRequest, dados: SalvarQuestaoRequest) {
-    return this.ok({ id: await this.questoes.editar(id, dados) })
+    return this.ok({ id: await this.questoes.editar(id, dados, this.usuario.id) })
   }
 
   @HttpDelete('/:id', FromRoute(IdRequest))

@@ -1,7 +1,7 @@
 import { Hono, type MiddlewareHandler } from 'hono'
 import type { Ambiente, Servicos } from '#Api/Common/Ambiente'
 import { validar } from '#Api/Common/Validacao'
-import { exigirAdmin, exigirLogin, loginOpcional } from '#Api/Middlewares/AutenticacaoMiddleware'
+import { exigirAdmin, exigirDono, exigirLogin, loginOpcional } from '#Api/Middlewares/AutenticacaoMiddleware'
 import { acoesDe, type Classe, type Politica, politicaDe, rotaDe } from '#Api/Mvc/Atributos'
 import type { ControllerBase } from '#Api/Mvc/ControllerBase'
 
@@ -9,6 +9,7 @@ const PROTECAO: Record<Politica, MiddlewareHandler<Ambiente>[]> = {
   Anonimo: [loginOpcional],
   Logado: [exigirLogin],
   Admin: [exigirLogin, exigirAdmin],
+  Dono: [exigirLogin, exigirDono],
 }
 
 export interface RegistroDeController {

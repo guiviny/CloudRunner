@@ -23,7 +23,14 @@ export const exigirLogin = createMiddleware<Ambiente>(async (c, next) => {
 
 /** Use depois de exigirLogin. */
 export const exigirAdmin = createMiddleware<Ambiente>(async (c, next) => {
-  if (!c.var.usuario || !c.var.servicos.contas.ehAdmin(c.var.usuario))
+  if (!c.var.usuario || !(await c.var.servicos.equipe.ehAdmin(c.var.usuario)))
     throw new ErroDeNegocio('proibido', 'Acesso restrito a administradores')
+  await next()
+})
+
+/** Use depois de exigirLogin. */
+export const exigirDono = createMiddleware<Ambiente>(async (c, next) => {
+  if (!c.var.usuario || !c.var.servicos.equipe.ehDono(c.var.usuario))
+    throw new ErroDeNegocio('proibido', 'Só o dono pode gerenciar a equipe')
   await next()
 })

@@ -13,6 +13,7 @@ import { ControllerBase } from '#Api/Mvc/ControllerBase'
 import { AtualizarApelidoRequest } from '#Api/Requests/ContaRequests'
 import { ApelidoResponse, ContaResponse, HistoricoResponse } from '#Api/Responses/ContaResponses'
 import type { ContaService } from '#Application/Services/ContaService'
+import type { EquipeService } from '#Application/Services/EquipeService'
 import type { ProvaService } from '#Application/Services/ProvaService'
 
 @Route('/eu')
@@ -20,6 +21,7 @@ import type { ProvaService } from '#Application/Services/ProvaService'
 export class ContaController extends ControllerBase {
   constructor(
     private readonly contas: ContaService,
+    private readonly equipe: EquipeService,
     private readonly provas: ProvaService,
   ) {
     super()
@@ -28,9 +30,9 @@ export class ContaController extends ControllerBase {
   @HttpGet()
   @EndpointSummary('Dados de quem está logado')
   @Produces(200, ContaResponse)
-  obter() {
+  async obter() {
     const { email, apelido } = this.usuario
-    return this.ok({ email, apelido, admin: this.contas.ehAdmin(this.usuario) })
+    return this.ok({ email, apelido, admin: await this.equipe.ehAdmin(this.usuario), dono: this.equipe.ehDono(this.usuario) })
   }
 
   @HttpPatch('/', FromBody(AtualizarApelidoRequest))

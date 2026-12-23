@@ -12,7 +12,7 @@ const DESCRICAO: Record<number, string> = {
   302: 'Redirecionamento',
   400: 'Dados inválidos',
   401: 'É preciso entrar na conta',
-  403: 'Acesso restrito a administradores',
+  403: 'Sem permissão',
   404: 'Não encontrado',
   409: 'Conflito com o estado atual',
 }
@@ -21,6 +21,7 @@ const SEGURANCA: Record<Politica, Json[]> = {
   Anonimo: [{}, { sessao: [] }], // login opcional
   Logado: [{ sessao: [] }],
   Admin: [{ sessao: [] }],
+  Dono: [{ sessao: [] }],
 }
 
 /** Respostas declaradas com @Produces mais as que vêm da validação e do @Authorize. */
@@ -28,8 +29,8 @@ export function respostasDe(classe: Classe, acao: Acao, doc?: Documentacao): Map
   const politica = politicaDe(classe)
   const automaticas = [
     ...(acao.fontes.length ? [400] : []),
-    ...(politica === 'Logado' || politica === 'Admin' ? [401] : []),
-    ...(politica === 'Admin' ? [403] : []),
+    ...(politica && politica !== 'Anonimo' ? [401] : []),
+    ...(politica === 'Admin' || politica === 'Dono' ? [403] : []),
   ]
   const todas = [...automaticas.map(s => [s, null] as const), ...(doc?.respostas ?? [])]
   return new Map(todas.sort(([a], [b]) => a - b).map(([s, schema]) => [s, s >= 400 ? ErroResponse : schema]))

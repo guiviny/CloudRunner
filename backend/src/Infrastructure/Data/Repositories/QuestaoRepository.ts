@@ -56,38 +56,38 @@ export class QuestaoRepository implements IQuestaoRepository {
     const filtro = 'q.ativa = 1 AND (?1 IS NULL OR q.topico = ?1)'
     const [linhas, contagem] = await this.db.batch([
       this.db
-        .prepare(`SELECT ${COLUNAS} FROM questoes q WHERE ${filtro} ORDER BY q.id DESC LIMIT ?2 OFFSET ?3`)
+        .prepare(`SELECT ${COLUNAS}, u.apelido AS autor FROM questoes q LEFT JOIN usuarios u ON u.id = q.autor_id WHERE ${filtro} ORDER BY q.id DESC LIMIT ?2 OFFSET ?3`)
         .bind(topico ?? null, limite, pular),
       this.db.prepare(`SELECT COUNT(*) AS total FROM questoes q WHERE ${filtro}`).bind(topico ?? null),
     ])
     return {
-      questoes: (linhas!.results as Linha[]).map(paraQuestao),
+      questoes: (linhas!.results as (Linha & { autor: string | null })[]).map(l => Object.assign(paraQuestao(l), { autor: l.autor })),
       total: (contagem!.results as { total: number }[])[0]!.total,
     }
   }
 
-  async salvarTodas(questoes: Questao[], agora: number) {
+  async salvarTodas(questoes: Questao[], autorId: string | null, agora: number) {
     const { results } = await this.db
       .prepare(
-        `INSERT INTO questoes (topico, enunciado, alternativas, corretas, explicacao, criada_em)
-         SELECT value ->> 'topico', value ->> 'enunciado', value -> 'alternativas', value -> 'corretas', value ->> 'explicacao', ?2
+        `INSERT INTO questoes (topico, enunciado, alternativas, corretas, explicacao, criada_em, autor_id)
+         SELECT value ->> 'topico', value ->> 'enunciado', value -> 'alternativas', value -> 'corretas', value ->> 'explicacao', ?2, ?3
          FROM json_each(?1) WHERE true RETURNING id`,
       )
-      .bind(JSON.stringify(questoes), agora)
+      .bind(JSON.stringify(questoes), agora, autorId)
       .all<{ id: number }>()
     return results.map(r => r.id)
   }
 
-  async substituir(id: number, nova: Questao, agora: number) {
+  async substituir(id: number, nova: Questao, autorId: string | null, agora: number) {
     // batch é uma transação: ou cria a nova e desativa a antiga, ou nada muda
     const [criada] = await this.db.batch<{ id: number }>([
       this.db
         .prepare(
-          `INSERT INTO questoes (topico, enunciado, alternativas, corretas, explicacao, criada_em)
-           SELECT ?2, ?3, ?4, ?5, ?6, ?7 WHERE EXISTS (SELECT 1 FROM questoes WHERE id = ?1 AND ativa = 1)
+          `INSERT INTO questoes (topico, enunciado, alternativas, corretas, explicacao, criada_em, autor_id)
+           SELECT ?2, ?3, ?4, ?5, ?6, ?7, ?8 WHERE EXISTS (SELECT 1 FROM questoes WHERE id = ?1 AND ativa = 1)
            RETURNING id`,
         )
-        .bind(id, nova.topico, nova.enunciado, JSON.stringify(nova.alternativas), JSON.stringify(nova.corretas), nova.explicacao, agora),
+        .bind(id, nova.topico, nova.enunciado, JSON.stringify(nova.alternativas), JSON.stringify(nova.corretas), nova.explicacao, agora, autorId),
       this.db.prepare('UPDATE questoes SET ativa = 0 WHERE id = ?').bind(id),
     ])
     return criada!.results[0]?.id ?? null

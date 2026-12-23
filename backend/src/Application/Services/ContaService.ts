@@ -8,16 +8,11 @@ import type { IUsuarioRepository } from '#Domain/Interfaces/IUsuarioRepository'
 export const DURACAO_SESSAO_MS = 7 * 24 * 60 * 60_000
 
 export class ContaService {
-  private readonly admins: Set<string>
-
   constructor(
     private readonly usuarios: IUsuarioRepository,
     private readonly sessoes: ISessaoRepository,
     private readonly login: ILoginProvider,
-    emailsAdmin: string,
-  ) {
-    this.admins = new Set(emailsAdmin.split(',').map(e => e.trim().toLowerCase()).filter(Boolean))
-  }
+  ) {}
 
   async prepararLogin(retorno: string) {
     const estado = tokenAleatorio()
@@ -43,10 +38,6 @@ export class ContaService {
     return this.sessoes.encerrar(token)
   }
 
-  ehAdmin(usuario: Usuario) {
-    return this.admins.has(usuario.email)
-  }
-
   async mudarApelido(usuario: Usuario, apelido: string) {
     usuario.mudarApelido(apelido)
     if (!(await this.usuarios.mudarApelido(usuario.id, usuario.apelido)))
@@ -54,7 +45,7 @@ export class ContaService {
     return usuario.apelido
   }
 
-  /** Apaga também sessões e provas (LGPD). */
+  /** Apaga também sessões, provas e o acesso de admin (LGPD). */
   excluir(usuario: Usuario) {
     return this.usuarios.excluir(usuario.id)
   }

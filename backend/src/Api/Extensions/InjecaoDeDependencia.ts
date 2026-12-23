@@ -2,10 +2,12 @@
 import type { Env, Servicos } from '#Api/Common/Ambiente'
 import type { ILoginProvider } from '#Application/Interfaces/ILoginProvider'
 import { ContaService } from '#Application/Services/ContaService'
+import { EquipeService } from '#Application/Services/EquipeService'
 import { EstudoService } from '#Application/Services/EstudoService'
 import { ProvaService } from '#Application/Services/ProvaService'
 import { QuestaoService } from '#Application/Services/QuestaoService'
 import { GoogleLoginProvider } from '#Infrastructure/Auth/GoogleLoginProvider'
+import { AdministradorRepository } from '#Infrastructure/Data/Repositories/AdministradorRepository'
 import { ProvaRepository } from '#Infrastructure/Data/Repositories/ProvaRepository'
 import { QuestaoRepository } from '#Infrastructure/Data/Repositories/QuestaoRepository'
 import { SessaoRepository } from '#Infrastructure/Data/Repositories/SessaoRepository'
@@ -19,7 +21,8 @@ export function montar(
   return {
     estudo: new EstudoService(questoes),
     provas: new ProvaService(questoes, new ProvaRepository(env.DB)),
-    contas: new ContaService(new UsuarioRepository(env.DB), new SessaoRepository(env.DB), login, env.ADMIN_EMAILS ?? ''),
+    contas: new ContaService(new UsuarioRepository(env.DB), new SessaoRepository(env.DB), login),
+    equipe: new EquipeService(new AdministradorRepository(env.DB), env.ADMIN_EMAILS ?? ''),
     questoes: new QuestaoService(questoes),
   }
 }

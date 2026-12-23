@@ -3,7 +3,7 @@
 import type { ValidationTargets } from 'hono'
 import type { z } from 'zod'
 
-export type Politica = 'Anonimo' | 'Logado' | 'Admin'
+export type Politica = 'Anonimo' | 'Logado' | 'Admin' | 'Dono'
 
 export interface Fonte<S extends z.ZodType = z.ZodType> {
   alvo: keyof ValidationTargets
@@ -48,8 +48,8 @@ export const Route = (caminho: string) => (controller: Classe, _: ClassDecorator
   rotas.set(controller, caminho)
 }
 
-/** Exige login ou, com 'Admin', um administrador. */
-export const Authorize = (papel?: 'Admin') => (controller: Classe, _: ClassDecoratorContext) => {
+/** Exige login ou, com 'Admin' e 'Dono', esse nível de acesso. O dono também passa em 'Admin'. */
+export const Authorize = (papel?: 'Admin' | 'Dono') => (controller: Classe, _: ClassDecoratorContext) => {
   politicas.set(controller, papel ?? 'Logado')
 }
 

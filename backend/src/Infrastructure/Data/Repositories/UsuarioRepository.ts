@@ -22,6 +22,9 @@ export class UsuarioRepository implements IUsuarioRepository {
   }
 
   async excluir(id: string) {
-    await this.db.prepare('DELETE FROM usuarios WHERE id = ?').bind(id).run()
+    await this.db.batch([
+      this.db.prepare('DELETE FROM administradores WHERE email = (SELECT email FROM usuarios WHERE id = ?)').bind(id),
+      this.db.prepare('DELETE FROM usuarios WHERE id = ?').bind(id),
+    ])
   }
 }
