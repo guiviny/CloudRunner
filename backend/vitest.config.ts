@@ -1,7 +1,7 @@
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin'
 import { defineConfig } from 'vitest/config'
 
-const migracoes = await readD1Migrations('./migrations')
+const migracoes = await readD1Migrations('./src/Infrastructure/Data/Migrations')
 
 export default defineConfig({
   plugins: [
@@ -17,5 +17,5 @@ export default defineConfig({
       },
     }),
   ],
-  test: { include: ['test/**/*.test.ts'] },
+  test: { include: ['tests/**/*.test.ts'] },
 })

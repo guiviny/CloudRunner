@@ -11,17 +11,50 @@ Hono + TypeScript no Cloudflare Workers, com banco D1.
 
 Testes: `npm test`. Tipos: `npm run typecheck`.
 
-## Camadas
+## Estrutura
 
-| Pasta | Papel | Pode importar |
-|---|---|---|
-| `src/domain` | Regras e interfaces | nada de fora |
-| `src/application` | Casos de uso | `domain` |
-| `src/infrastructure` | D1 e login Google | `domain` |
-| `src/api` | Rotas HTTP (Hono) | `application`, `domain` |
-| `src/composicao.ts` | Liga os casos de uso às implementações | todas |
+Segue o padrão de uma solução ASP.NET com Clean Architecture:
 
-`test/camadas.test.ts` falha se domain, application ou infrastructure importarem algo proibido.
+    src/
+    ├── Api/                      # HTTP: único lugar que usa Hono
+    │   ├── Program.ts            # entrada do Worker
+    │   ├── App.ts                # middlewares e controllers
+    │   ├── Controllers/
+    │   ├── Requests/             # formato e validação dos dados recebidos
+    │   ├── Middlewares/          # login, admin e tratamento de erros
+    │   ├── Extensions/           # injeção de dependência
+    │   └── Common/
+    ├── Application/              # casos de uso
+    │   ├── Services/
+    │   ├── Interfaces/
+    │   ├── DTOs/
+    │   └── Common/
+    ├── Domain/                   # regras de negócio, sem dependências
+    │   ├── Entities/
+    │   ├── ValueObjects/
+    │   ├── Services/
+    │   ├── Interfaces/           # contratos dos repositórios
+    │   ├── Constants/
+    │   ├── Exceptions/
+    │   └── Common/
+    └── Infrastructure/           # implementações
+        ├── Auth/
+        └── Data/                 # Repositories, Migrations e Seeds
+    tests/
+    ├── UnitTests/
+    ├── IntegrationTests/
+    └── ArchitectureTests/
+
+| Camada | Pode importar |
+|---|---|
+| `Domain` | nada de fora |
+| `Application` | `Domain` |
+| `Infrastructure` | `Application`, `Domain` |
+| `Api` | todas |
+
+`tests/ArchitectureTests` falha se essas regras forem quebradas. Os imports usam o
+nome da camada, como um `using`: `import { ProvaService } from '#Application/Services/ProvaService'`.
+Os atalhos ficam em `imports`, no `package.json`.
 
 ## Rotas
 
@@ -47,7 +80,7 @@ Erros: `{"erro": {"codigo", "mensagem", "detalhes"}}`.
 
 - Prova: até 65 questões, no ritmo de 65 em 90 minutos. Cada acerto vale 10 pontos.
 - Ranking: só provas com login, 10 questões ou mais e entregues no prazo. Conta a melhor prova de cada dia.
-- As constantes ficam em `src/domain/prova.ts`.
+- As constantes ficam em `src/Domain/Constants/RegrasDaProva.ts`.
 
 ## CSV
 

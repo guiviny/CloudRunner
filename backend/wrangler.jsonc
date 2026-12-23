@@ -1,11 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "simulados",
-  "main": "src/index.ts",
+  "main": "src/Api/Program.ts",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
   "d1_databases": [
     // O database_id entra aqui depois de "wrangler d1 create simulados"
-    { "binding": "DB", "database_name": "simulados", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "simulados", "migrations_dir": "src/Infrastructure/Data/Migrations" }
   ]
 }

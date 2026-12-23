@@ -2,12 +2,18 @@
   "name": "simulados-backend",
   "private": true,
   "type": "module",
+  "imports": {
+    "#Api/*": "./src/Api/*.ts",
+    "#Application/*": "./src/Application/*.ts",
+    "#Domain/*": "./src/Domain/*.ts",
+    "#Infrastructure/*": "./src/Infrastructure/*.ts"
+  },
   "scripts": {
     "dev": "wrangler dev",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:migrar": "wrangler d1 migrations apply DB --local",
-    "db:exemplo": "wrangler d1 execute DB --local --file exemplos/questoes.sql",
+    "db:exemplo": "wrangler d1 execute DB --local --file src/Infrastructure/Data/Seeds/questoes.sql",
     "db:migrar:producao": "wrangler d1 migrations apply DB --remote",
     "deploy": "wrangler deploy"
   },
