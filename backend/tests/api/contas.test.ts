@@ -52,6 +52,19 @@ describe('conta', () => {
     expect(r.headers.getSetCookie().join()).not.toContain('sessao=')
   })
 
+  it('depois do login, volta para o endereço do site', async () => {
+    const voltar = async (site?: string) => {
+      const r = await app.request(
+        'https://app.test/api/auth/google/retorno?state=e',
+        { headers: { cookie: 'login=e.v' } },
+        { ...env, URL_DO_SITE: site },
+      )
+      return r.headers.get('location')
+    }
+    expect(await voltar()).toBe('/?login=cancelado')
+    expect(await voltar('http://localhost:5173')).toBe('http://localhost:5173/?login=cancelado')
+  })
+
   it('fala com o Google usando PKCE e exige e-mail verificado', async () => {
     let verificado = true
     let trocado: URLSearchParams | undefined

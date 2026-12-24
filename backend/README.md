@@ -137,13 +137,15 @@ Para mais de uma correta, use `a c`. São aceitas alternativas até `alternativa
 1. No Google Cloud Console, crie um cliente OAuth do tipo "Aplicativo da Web".
 2. Cadastre os retornos `http://localhost:8787/api/auth/google/retorno` e `https://SEU-DOMINIO/api/auth/google/retorno`.
 3. Copie `.dev.vars.example` para `.dev.vars` e preencha. Quem estiver em `ADMIN_EMAILS` é dono.
+   `URL_DO_SITE` diz para onde voltar depois do login.
 
 No primeiro login, o apelido sai do nome da conta Google: "Maria Souza Lima" vira "Maria L.", porque o
 ranking é público. O nome completo não é guardado, e o aluno pode trocar o apelido quando quiser.
 
 ## Publicar
 
-O deploy compila o frontend e publica os dois juntos, no mesmo Worker. Antes, rode `npm install` também em `../frontend`.
+Este Worker tem só a API. O site é outro projeto, com deploy próprio, e repassa `/api` para cá: publique a API primeiro.
+`SEU-DOMINIO`, no login com Google, é o endereço do site.
 
     npx wrangler login
     npx wrangler d1 create simulados        # copie o database_id para wrangler.jsonc

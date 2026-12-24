@@ -3,11 +3,13 @@ import type { Context } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { concluirLogin, encerrarSessao, prepararLogin } from '../application/login'
 import { ErroDeNegocio } from '../domain/erros'
+import type { Ambiente } from './ambiente'
 import { apagarCookieDeSessao, gravarCookieDeSessao, lerCookieDeSessao, opcoesDoCookie } from './cookies'
 import { criarRouter, respostasDeErro } from './openapi'
 
 const COOKIE_DE_LOGIN = 'login'
 const CAMINHO = '/api/auth'
+const paginaDoSite = (c: Context<Ambiente>, caminho: string) => `${c.env.URL_DO_SITE ?? ''}${caminho}`
 const urlDeRetorno = (c: Context) => `${new URL(c.req.url).origin}${CAMINHO}/google/retorno`
 
 const entrarComGoogle = createRoute({
@@ -47,9 +49,9 @@ export const auth = criarRouter()
     if (!estado || !verificador || c.req.query('state') !== estado)
       throw new ErroDeNegocio('nao_autenticado', 'Login expirado. Tente novamente')
     const codigo = c.req.query('code')
-    if (!codigo) return c.redirect('/?login=cancelado')
+    if (!codigo) return c.redirect(paginaDoSite(c, '/?login=cancelado'))
     gravarCookieDeSessao(c, await concluirLogin(c.var.deps, { codigo, verificador, retorno: urlDeRetorno(c) }))
-    return c.redirect('/')
+    return c.redirect(paginaDoSite(c, '/'))
   })
   .openapi(sair, async c => {
     const token = lerCookieDeSessao(c)

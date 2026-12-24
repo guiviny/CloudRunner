@@ -3,3 +3,5 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 # E-mails dos donos, separados por vírgula. Os demais admins são adicionados pelo painel
 ADMIN_EMAILS=
+# Onde o frontend roda localmente. Em produção não é preciso
+URL_DO_SITE=http://localhost:5173

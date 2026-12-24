@@ -4,13 +4,6 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
-  // O Worker também serve o frontend compilado. A API precisa rodar antes dos arquivos:
-  // senão, abrir /api/auth/google no navegador devolveria o index.html
-  "assets": {
-    "directory": "../frontend/dist",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
-  },
   "d1_databases": [
     // O database_id entra aqui depois de "wrangler d1 create simulados"
     { "binding": "DB", "database_name": "simulados", "migrations_dir": "migrations" }
