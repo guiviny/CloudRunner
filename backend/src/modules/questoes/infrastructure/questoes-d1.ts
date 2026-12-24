@@ -1,8 +1,8 @@
 import type { RepositorioDeQuestoes } from '../application/portas'
-import { calcularDificuldade } from '../domain/dificuldade'
+import { calcularDificuldade, calcularPercentualDeAcerto } from '../domain/dificuldade'
 import type { Questao, QuestaoComAutor } from '../domain/questao'
 
-type Linha = Omit<Questao, 'alternativas' | 'corretas' | 'dificuldade'> & {
+type Linha = Omit<Questao, 'alternativas' | 'corretas' | 'percentualDeAcerto' | 'dificuldade'> & {
   alternativas: string
   corretas: string
   responderam: number
@@ -11,12 +11,16 @@ type Linha = Omit<Questao, 'alternativas' | 'corretas' | 'dificuldade'> & {
 
 const COLUNAS = 'q.id, q.topico, q.enunciado, q.alternativas, q.corretas, q.explicacao, q.responderam, q.acertaram'
 
-const paraQuestao = <L extends Linha>({ responderam, acertaram, ...l }: L) => ({
-  ...l,
-  dificuldade: calcularDificuldade(responderam, acertaram),
-  alternativas: JSON.parse(l.alternativas) as Questao['alternativas'],
-  corretas: JSON.parse(l.corretas) as Questao['corretas'],
-})
+const paraQuestao = <L extends Linha>({ responderam, acertaram, ...l }: L) => {
+  const percentualDeAcerto = calcularPercentualDeAcerto(responderam, acertaram)
+  return {
+    ...l,
+    alternativas: JSON.parse(l.alternativas) as Questao['alternativas'],
+    corretas: JSON.parse(l.corretas) as Questao['corretas'],
+    percentualDeAcerto,
+    dificuldade: calcularDificuldade(percentualDeAcerto),
+  }
+}
 
 // Listas vão como um único parâmetro JSON: o D1 aceita no máximo 100 parâmetros por consulta.
 export const questoesD1 = (db: D1Database): RepositorioDeQuestoes => ({

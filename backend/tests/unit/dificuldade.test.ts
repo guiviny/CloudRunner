@@ -1,16 +1,18 @@
 import { expect, it } from 'vitest'
-import { calcularDificuldade } from '../../src/modules/questoes/domain/dificuldade'
+import { calcularDificuldade, calcularPercentualDeAcerto } from '../../src/modules/questoes/domain/dificuldade'
 
-it('classifica pela porcentagem de alunos que acertaram', () => {
-  expect(calcularDificuldade(100, 100)).toBe('facil')
-  expect(calcularDificuldade(100, 70)).toBe('facil')
-  expect(calcularDificuldade(100, 69)).toBe('media')
-  expect(calcularDificuldade(100, 40)).toBe('media')
-  expect(calcularDificuldade(100, 39)).toBe('dificil')
-  expect(calcularDificuldade(5, 0)).toBe('dificil')
+it('calcula a porcentagem de alunos que acertaram', () => {
+  expect(calcularPercentualDeAcerto(5, 0)).toBe(0)
+  expect(calcularPercentualDeAcerto(6, 2)).toBe(33)
+  expect(calcularPercentualDeAcerto(100, 100)).toBe(100)
 })
 
-it('não classifica com poucos alunos', () => {
-  expect(calcularDificuldade(0, 0)).toBeNull()
-  expect(calcularDificuldade(4, 4)).toBeNull()
+it('não calcula com poucos alunos', () => {
+  expect(calcularPercentualDeAcerto(0, 0)).toBeNull()
+  expect(calcularPercentualDeAcerto(4, 4)).toBeNull()
+  expect(calcularDificuldade(null)).toBeNull()
+})
+
+it('classifica pela porcentagem', () => {
+  expect([100, 70, 69, 40, 39, 0].map(calcularDificuldade)).toEqual(['facil', 'facil', 'media', 'media', 'dificil', 'dificil'])
 })

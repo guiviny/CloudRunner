@@ -8,6 +8,11 @@ export const AlternativaSchema = z
   .strictObject({ id: z.string().openapi({ examples: ['a'] }), texto: z.string() })
   .openapi('AlternativaResponse')
 
+export const PercentualDeAcertoSchema = inteiro
+  .max(100)
+  .nullable()
+  .openapi({ description: `Porcentagem de alunos que acertam; null até ${MINIMO_DE_ALUNOS} alunos responderem` })
+
 const DificuldadeSchema = z
   .enum(DIFICULDADES)
   .nullable()
@@ -58,6 +63,7 @@ export const PaginaDeQuestoesSchema = z
         alternativas: z.array(AlternativaSchema),
         corretas: z.array(z.string()),
         explicacao: z.string(),
+        percentualDeAcerto: PercentualDeAcertoSchema,
         dificuldade: DificuldadeSchema,
         autor: z.string().nullable().openapi({ description: 'Apelido de quem salvou esta versão; null se desconhecido' }),
       }),

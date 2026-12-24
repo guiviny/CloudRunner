@@ -17,7 +17,8 @@ export interface NovaQuestao {
 
 export interface Questao extends NovaQuestao {
   id: number
-  /** null enquanto poucos alunos tiverem respondido. */
+  /** Alunos que acertaram, de 0 a 100. Como a dificuldade, é null enquanto poucos tiverem respondido. */
+  percentualDeAcerto: number | null
   dificuldade: Dificuldade | null
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { corrigirProva, novaProva } from '../../src/modules/provas/domain/prova'
 
-const q = (id: number, corretas: string[], topico = 't') => ({ id, topico, enunciado: 'e', alternativas: [], corretas, explicacao: 'x', dificuldade: null })
+const q = (id: number, corretas: string[], topico = 't') => ({ id, topico, enunciado: 'e', alternativas: [], corretas, explicacao: 'x', percentualDeAcerto: null, dificuldade: null })
 
 describe('prova', () => {
   const dez = Array.from({ length: 10 }, (_, i) => i + 1)

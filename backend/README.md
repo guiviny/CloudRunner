@@ -117,6 +117,7 @@ Erros: `{"erro": {"codigo", "mensagem", "detalhes"}}`.
 - Dificuldade: porcentagem de alunos que acertam a questão. Fácil a partir de 70%, média de 40% a 69%, difícil abaixo disso.
   Conta só a primeira resposta de cada aluno logado, no estudo ou na prova, sem as em branco. Até 5 alunos responderem,
   vem `null`. Editar a questão cria outra versão, e a contagem recomeça.
+- O resultado da prova traz a mesma porcentagem em cada questão (`percentualDeAcerto`), sem contar a resposta recém-enviada.
 - As constantes ficam em `domain/`, nos módulos: `provas/domain/prova.ts`, `questoes/domain/sorteio.ts` e
   `questoes/domain/dificuldade.ts`.
 

@@ -8,9 +8,11 @@ const FACIL = 70
 const MEDIA = 40
 
 /** null enquanto poucos alunos tiverem respondido. */
-export function calcularDificuldade(responderam: number, acertaram: number): Dificuldade | null {
-  if (responderam < MINIMO_DE_ALUNOS) return null
-  const porcentagem = (acertaram / responderam) * 100
-  if (porcentagem >= FACIL) return 'facil'
-  return porcentagem >= MEDIA ? 'media' : 'dificil'
+export const calcularPercentualDeAcerto = (responderam: number, acertaram: number): number | null =>
+  responderam < MINIMO_DE_ALUNOS ? null : Math.round((acertaram / responderam) * 100)
+
+export function calcularDificuldade(percentualDeAcerto: number | null): Dificuldade | null {
+  if (percentualDeAcerto === null) return null
+  if (percentualDeAcerto >= FACIL) return 'facil'
+  return percentualDeAcerto >= MEDIA ? 'media' : 'dificil'
 }

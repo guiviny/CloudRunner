@@ -43,13 +43,13 @@ export function corrigirProva(prova: Prova, gabarito: Questao[], respostas: Resp
   const questoes = prova.questoes.map(id => {
     const questao = questaoPorId.get(id)
     if (!questao) throw new Error(`Questão ${id} da prova ${prova.id} não existe no banco`)
-    const { topico, corretas, explicacao } = questao
+    const { topico, corretas, explicacao, percentualDeAcerto } = questao
     const marcadas = marcadasPorId.get(id) ?? []
     const certa = acertou(questao, marcadas)
 
     const parcial = topicos.get(topico) ?? { topico, acertos: 0, total: 0 }
     topicos.set(topico, { topico, acertos: parcial.acertos + (certa ? 1 : 0), total: parcial.total + 1 })
-    return { questaoId: id, acertou: certa, marcadas, corretas, explicacao }
+    return { questaoId: id, acertou: certa, marcadas, corretas, explicacao, percentualDeAcerto }
   })
 
   const total = questoes.length

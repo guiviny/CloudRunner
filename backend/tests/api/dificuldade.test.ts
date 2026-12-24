@@ -50,6 +50,18 @@ describe('dificuldade', () => {
     expect(await totais()).toEqual({ responderam: 1, acertaram: 1 })
   })
 
+  it('o resultado da prova diz quantos alunos acertam, e o sorteio não', async () => {
+    await semear({ S3: 1 })
+    const finalizar = async () => {
+      const prova = (await chamar('POST', '/provas', { quantidade: 1 })).corpo
+      expect(prova.questoes[0]).not.toHaveProperty('percentualDeAcerto')
+      return (await chamar('POST', `/provas/${prova.id}/finalizar`, { respostas: [] })).corpo.questoes[0].percentualDeAcerto
+    }
+    expect(await finalizar()).toBeNull()
+    for (const [i, certo] of [true, true, true, true, false].entries()) await responder(await entrar(`a${i}@x.test`), certo)
+    expect(await finalizar()).toBe(80)
+  })
+
   it('excluir a conta apaga as respostas, mas mantém os totais', async () => {
     await semear({ S3: 1 })
     const ana = await entrar('ana@x.test')

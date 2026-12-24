@@ -1,6 +1,6 @@
 import { z } from '@hono/zod-openapi'
 import { dataEmMs, inteiro } from '../../../shared/api/schemas'
-import { listaDeTopicos, QuestaoPublicaSchema, RespostaSchema } from '../../questoes/api/schemas'
+import { listaDeTopicos, PercentualDeAcertoSchema, QuestaoPublicaSchema, RespostaSchema } from '../../questoes/api/schemas'
 import { MAXIMO_DE_QUESTOES } from '../../questoes/domain/sorteio'
 
 export const ProvaIdSchema = z.object({ id: z.string() })
@@ -42,6 +42,7 @@ export const ResultadoSchema = z
         marcadas: z.array(z.string()),
         corretas: z.array(z.string()),
         explicacao: z.string(),
+        percentualDeAcerto: PercentualDeAcertoSchema,
       }),
     ),
   })
