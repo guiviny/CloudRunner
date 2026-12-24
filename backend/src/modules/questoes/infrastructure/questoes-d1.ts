@@ -1,12 +1,19 @@
 import type { RepositorioDeQuestoes } from '../application/portas'
+import { calcularDificuldade } from '../domain/dificuldade'
 import type { Questao, QuestaoComAutor } from '../domain/questao'
 
-type Linha = Omit<Questao, 'alternativas' | 'corretas'> & { alternativas: string; corretas: string }
+type Linha = Omit<Questao, 'alternativas' | 'corretas' | 'dificuldade'> & {
+  alternativas: string
+  corretas: string
+  responderam: number
+  acertaram: number
+}
 
-const COLUNAS = 'q.id, q.topico, q.enunciado, q.alternativas, q.corretas, q.explicacao'
+const COLUNAS = 'q.id, q.topico, q.enunciado, q.alternativas, q.corretas, q.explicacao, q.responderam, q.acertaram'
 
-const paraQuestao = <L extends Linha>(l: L) => ({
+const paraQuestao = <L extends Linha>({ responderam, acertaram, ...l }: L) => ({
   ...l,
+  dificuldade: calcularDificuldade(responderam, acertaram),
   alternativas: JSON.parse(l.alternativas) as Questao['alternativas'],
   corretas: JSON.parse(l.corretas) as Questao['corretas'],
 })
@@ -93,5 +100,16 @@ export const questoesD1 = (db: D1Database): RepositorioDeQuestoes => ({
   async desativar(id) {
     const { meta } = await db.prepare('UPDATE questoes SET ativa = 0 WHERE id = ? AND ativa = 1').bind(id).run()
     return meta.changes > 0
+  },
+
+  async registrarPrimeirasRespostas(usuarioId, respostas) {
+    // Um gatilho no banco atualiza os totais da questão a cada linha nova
+    await db
+      .prepare(
+        `INSERT OR IGNORE INTO primeiras_respostas (questao_id, usuario_id, acertou)
+         SELECT value ->> 'questaoId', ?2, value ->> 'acertou' FROM json_each(?1)`,
+      )
+      .bind(JSON.stringify(respostas), usuarioId)
+      .run()
   },
 })

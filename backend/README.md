@@ -114,7 +114,11 @@ Erros: `{"erro": {"codigo", "mensagem", "detalhes"}}`.
 
 - Prova: até 65 questões, no ritmo de 65 em 90 minutos. Cada acerto vale 10 pontos.
 - Ranking: só provas com login, 10 questões ou mais e entregues no prazo. Conta a melhor prova de cada dia.
-- As constantes ficam em `src/modules/provas/domain/prova.ts` e `src/modules/questoes/domain/sorteio.ts`.
+- Dificuldade: porcentagem de alunos que acertam a questão. Fácil a partir de 70%, média de 40% a 69%, difícil abaixo disso.
+  Conta só a primeira resposta de cada aluno logado, no estudo ou na prova, sem as em branco. Até 5 alunos responderem,
+  vem `null`. Editar a questão cria outra versão, e a contagem recomeça.
+- As constantes ficam em `domain/`, nos módulos: `provas/domain/prova.ts`, `questoes/domain/sorteio.ts` e
+  `questoes/domain/dificuldade.ts`.
 
 ## Donos e admins
 

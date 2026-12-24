@@ -1,5 +1,6 @@
 import { createRoute } from '@hono/zod-openapi'
-import { corpoJson, criarRouter, respostaJson, respostasDeErro } from '../../../shared/api/openapi'
+import { loginOpcional } from '../../../shared/api/autenticacao'
+import { corpoJson, criarRouter, LOGIN_OPCIONAL, respostaJson, respostasDeErro } from '../../../shared/api/openapi'
 import { responderQuestao, sortearParaEstudo } from '../application/estudo'
 import { CorrecaoSchema, QuestoesSorteadasSchema, ResponderQuestaoSchema, SorteioSchema } from './schemas'
 
@@ -17,6 +18,8 @@ const responder = createRoute({
   path: '/respostas',
   tags: ['Estudo'],
   summary: 'Corrige uma questão de estudo na hora',
+  security: LOGIN_OPCIONAL,
+  middleware: loginOpcional,
   request: { body: corpoJson(ResponderQuestaoSchema) },
   responses: { 200: respostaJson(CorrecaoSchema), ...respostasDeErro(400, 404) },
 })
@@ -26,4 +29,6 @@ export const estudo = criarRouter()
     const { quantidade, topico } = c.req.valid('query')
     return c.json({ questoes: await sortearParaEstudo(c.var.deps, quantidade, topico) }, 200)
   })
-  .openapi(responder, async c => c.json(await responderQuestao(c.var.deps, c.req.valid('json')), 200))
+  .openapi(responder, async c =>
+    c.json(await responderQuestao(c.var.deps, c.req.valid('json'), c.var.usuario?.id ?? null), 200),
+  )

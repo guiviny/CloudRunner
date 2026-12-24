@@ -1,5 +1,6 @@
 import { ErroDeNegocio } from '../../../shared/domain/erros'
 import type { UsaQuestoes } from '../../questoes/application/portas'
+import { registrarRespostas } from '../../questoes/application/respostas'
 import { type Resposta, semGabarito } from '../../questoes/domain/questao'
 import { validarQuantidade } from '../../questoes/domain/sorteio'
 import { corrigirProva, novaProva, podeAcessar, type Resultado } from '../domain/prova'
@@ -33,6 +34,7 @@ export async function finalizarProva(
   const resultado = corrigirProva(prova, await questoes.buscar(prova.questoes), respostas)
   // O banco decide em caso de dois envios simultâneos
   if (!(await provas.finalizar(id, resultado))) throw jaFinalizada()
+  await registrarRespostas({ questoes }, prova.usuarioId, resultado.questoes)
   return resultado
 }
 

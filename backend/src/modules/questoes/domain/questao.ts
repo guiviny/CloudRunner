@@ -1,4 +1,5 @@
 import { ErroDeNegocio } from '../../../shared/domain/erros'
+import type { Dificuldade } from './dificuldade'
 import { embaralhar } from './embaralhar'
 
 export interface Alternativa {
@@ -16,6 +17,8 @@ export interface NovaQuestao {
 
 export interface Questao extends NovaQuestao {
   id: number
+  /** null enquanto poucos alunos tiverem respondido. */
+  dificuldade: Dificuldade | null
 }
 
 /** O que o admin preenche, no formulário ou no CSV. */
@@ -65,12 +68,13 @@ export function acertou({ corretas }: Pick<Questao, 'corretas'>, marcadas: reado
 }
 
 /** O que o aluno recebe: sem gabarito e sem explicação. */
-export const semGabarito = ({ id, topico, enunciado, alternativas, corretas }: Questao) => ({
+export const semGabarito = ({ id, topico, enunciado, alternativas, corretas, dificuldade }: Questao) => ({
   id,
   topico,
   enunciado,
   alternativas: embaralhar(alternativas),
   quantidadeCorretas: corretas.length,
+  dificuldade,
 })
 
 /** autor: apelido de quem salvou esta versão. */

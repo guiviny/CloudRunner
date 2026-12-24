@@ -12,6 +12,8 @@ export interface RepositorioDeQuestoes {
   /** Troca uma questão ativa por outra; devolve o novo id, ou null se não existir. */
   substituir(id: number, nova: NovaQuestao, autorId: string): Promise<number | null>
   desativar(id: number): Promise<boolean>
+  /** Ignora as questões que o aluno já tinha respondido. */
+  registrarPrimeirasRespostas(usuarioId: string, respostas: { questaoId: number; acertou: boolean }[]): Promise<void>
 }
 
 export interface UsaQuestoes {

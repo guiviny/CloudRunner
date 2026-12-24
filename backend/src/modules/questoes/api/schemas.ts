@@ -1,11 +1,17 @@
 import { z } from '@hono/zod-openapi'
 import { inteiro } from '../../../shared/api/schemas'
+import { DIFICULDADES, MINIMO_DE_ALUNOS } from '../domain/dificuldade'
 
 export const listaDeTopicos = z.array(z.string().min(1).max(100)).max(50)
 
 export const AlternativaSchema = z
   .strictObject({ id: z.string().openapi({ examples: ['a'] }), texto: z.string() })
   .openapi('AlternativaResponse')
+
+const DificuldadeSchema = z
+  .enum(DIFICULDADES)
+  .nullable()
+  .openapi({ description: `Pela porcentagem de alunos que acertam; null até ${MINIMO_DE_ALUNOS} alunos responderem` })
 
 /** Questão como o aluno a vê, no estudo e na prova. */
 export const QuestaoPublicaSchema = z
@@ -15,6 +21,7 @@ export const QuestaoPublicaSchema = z
     enunciado: z.string(),
     alternativas: z.array(AlternativaSchema).openapi({ description: 'Já embaralhadas; mostre nesta ordem' }),
     quantidadeCorretas: inteiro.openapi({ description: 'Acima de 1, a questão pede mais de uma resposta' }),
+    dificuldade: DificuldadeSchema,
   })
   .openapi('QuestaoPublicaResponse')
 
@@ -51,6 +58,7 @@ export const PaginaDeQuestoesSchema = z
         alternativas: z.array(AlternativaSchema),
         corretas: z.array(z.string()),
         explicacao: z.string(),
+        dificuldade: DificuldadeSchema,
         autor: z.string().nullable().openapi({ description: 'Apelido de quem salvou esta versão; null se desconhecido' }),
       }),
     ),
