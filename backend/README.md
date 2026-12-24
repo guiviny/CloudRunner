@@ -13,73 +13,68 @@ Testes: `npm test`. Tipos: `npm run typecheck`.
 
 ## Estrutura
 
-Segue o padrão de uma solução ASP.NET com Clean Architecture:
+Dividido por módulos. Dentro de cada um, arquitetura limpa com funções e tipos comuns de TypeScript:
 
     src/
-    ├── Api/                      # HTTP: único lugar que usa Hono
-    │   ├── Program.ts            # entrada do Worker
-    │   ├── App.ts                # middlewares e controllers
-    │   ├── Controllers/          # classes com @Route, @HttpGet, @Authorize
-    │   ├── Mvc/                  # ControllerBase e os decorators
-    │   ├── Requests/             # formato e validação dos dados recebidos
-    │   ├── Responses/            # formato das respostas, para o Swagger
-    │   ├── OpenApi/              # gera o Swagger
-    │   ├── Middlewares/          # login, admin e tratamento de erros
-    │   ├── Extensions/           # injeção de dependência
-    │   └── Common/
-    ├── Application/              # casos de uso
-    │   ├── Services/
-    │   ├── Interfaces/
-    │   ├── DTOs/
-    │   └── Common/
-    ├── Domain/                   # regras de negócio, sem dependências
-    │   ├── Entities/             # classes com as regras
-    │   ├── ValueObjects/
-    │   ├── Interfaces/           # contratos dos repositórios
-    │   ├── Constants/
-    │   ├── Exceptions/
-    │   └── Common/
-    └── Infrastructure/           # implementações
-        ├── Auth/
-        └── Data/                 # Repositories, Migrations e Seeds
-    tests/
-    ├── UnitTests/
-    ├── IntegrationTests/
-    └── ArchitectureTests/
+    ├── index.ts          # monta o app e as rotas
+    ├── dependencias.ts   # liga os casos de uso ao banco e ao Google
+    ├── env.ts            # variáveis e banco do Worker
+    ├── modules/
+    │   ├── questoes/     # cadastro, CSV, tópicos e sorteio
+    │   ├── estudo/       # treino com correção na hora
+    │   ├── provas/       # prova com tempo, correção e histórico
+    │   ├── ranking/
+    │   ├── equipe/       # donos, admins e quem pode o quê
+    │   └── conta/        # dados de quem está logado
+    └── shared/           # comum a todos: login, sessão, erros e base das rotas
+    migrations/           # estrutura do banco
+    seeds/                # questões de exemplo
+    tests/                # unit (regras) e api (rotas, com banco de verdade)
 
-| Camada | Pode importar |
-|---|---|
-| `Domain` | nada de fora |
-| `Application` | `Domain` |
-| `Infrastructure` | `Application`, `Domain` |
-| `Api` | todas |
+Cada módulo, e também `shared`, tem só as camadas de que precisa:
 
-`tests/ArchitectureTests` falha se essas regras forem quebradas. Os imports usam o
-nome da camada, como um `using`: `import { ProvaService } from '#Application/Services/ProvaService'`.
-Os atalhos ficam em `imports`, no `package.json`.
+| Camada | O que tem | Pode importar |
+|---|---|---|
+| `domain` | regras puras | nada de fora |
+| `application` | casos de uso; `portas.ts` diz o que precisam de fora | `domain` |
+| `infrastructure` | implementa as portas: D1 e Google | `application`, `domain` |
+| `api` | rotas do Hono e schemas (Zod) | `application`, `domain` |
 
-### Criar um controller
+- As rotas não acessam os repositórios direto: sempre chamam um caso de uso.
+- `shared` não importa nenhum módulo. Um módulo só usa outro se isso estiver liberado em `tests/unit/arquitetura.test.ts`,
+  que falha se alguma dessas regras for quebrada.
 
-    @Route('/avisos')
-    @Authorize('Admin')
-    export class AvisosController extends ControllerBase {
-      constructor(private readonly avisos: AvisoService) {
-        super()
-      }
+### Criar uma rota
 
-      @HttpPut('/:id', FromRoute(IdRequest), FromBody(SalvarAvisoRequest))
-      @EndpointSummary('Edita um aviso')
-      @Produces(200, AvisoResponse)
-      @Produces(404)
-      async editar({ id }: IdRequest, dados: SalvarAvisoRequest) {
-        return this.ok(await this.avisos.editar(id, dados))
-      }
-    }
+1. Crie `modules/avisos/` e escreva o caso de uso em `application/`. As dependências chegam por parâmetro:
 
-Depois, registre em `src/Api/App.ts` com `mapearController`.
+        export async function removerAviso({ avisos }: UsaAvisos, id: number) {
+          if (!(await avisos.remover(id))) throw new ErroDeNegocio('nao_encontrado', 'Aviso não encontrado')
+        }
 
-- As fontes (`FromRoute`, `FromQuery`, `FromBody`) seguem a ordem dos parâmetros. Os dados chegam validados, e o TypeScript acusa tipos trocados.
-- `@Authorize()` exige login, `@Authorize('Admin')` exige administrador e `@Authorize('Dono')` exige dono. `@AllowAnonymous()` aceita todos, mas identifica quem estiver logado. **Sem nenhum deles, a rota é pública.**
+2. Descreva a rota e ligue ao caso de uso em `api/`:
+
+        const remover = createRoute({
+          method: 'delete',
+          path: '/{id}',
+          tags: ['Avisos'],
+          summary: 'Remove um aviso',
+          security: COM_LOGIN,
+          middleware: exigirAdmin,
+          request: { params: IdSchema },
+          responses: { 204: { description: 'Aviso removido' }, ...respostasDeErro(400, 401, 403, 404) },
+        })
+
+        export const avisos = criarRouter().openapi(remover, async c => {
+          await removerAviso(c.var.deps, c.req.valid('param').id)
+          return c.body(null, 204)
+        })
+
+3. Se criou uma porta nova, ligue-a em `dependencias.ts`.
+4. Registre em `index.ts`: `app.route('/api/admin/avisos', avisos)`.
+
+O acesso vem do `middleware`: `exigirLogin`, `exigirAdmin`, `exigirDono` ou `loginOpcional`, que aceita todos mas
+identifica quem estiver logado. **Sem nenhum deles, a rota é pública.**
 
 ## Rotas
 
@@ -90,9 +85,8 @@ Com o servidor local ligado:
 
 Para gerar os tipos no frontend: `npx openapi-typescript http://localhost:8787/api/openapi.json -o ARQUIVO.ts`.
 
-Os dois endereços só existem no ambiente local. A documentação sai dos controllers: `@EndpointSummary`
-descreve a rota, `@Produces` declara cada resposta e os `Requests` definem a entrada. Os erros 400, 401 e 403
-de validação e login entram sozinhos. Os testes falham se a API responder algo diferente do declarado.
+Os dois endereços só existem no ambiente local. A documentação sai do próprio `createRoute`, então não há nada para
+manter à parte. Os testes falham se a API responder algo diferente do declarado.
 
 Resumo:
 
@@ -120,7 +114,7 @@ Erros: `{"erro": {"codigo", "mensagem", "detalhes"}}`.
 
 - Prova: até 65 questões, no ritmo de 65 em 90 minutos. Cada acerto vale 10 pontos.
 - Ranking: só provas com login, 10 questões ou mais e entregues no prazo. Conta a melhor prova de cada dia.
-- As constantes ficam em `src/Domain/Constants/RegrasDaProva.ts`.
+- As constantes ficam em `src/modules/provas/domain/prova.ts` e `src/modules/questoes/domain/sorteio.ts`.
 
 ## Donos e admins
 
@@ -148,6 +142,8 @@ No primeiro login, o apelido sai do nome da conta Google: "Maria Souza Lima" vir
 ranking é público. O nome completo não é guardado, e o aluno pode trocar o apelido quando quiser.
 
 ## Publicar
+
+O deploy compila o frontend e publica os dois juntos, no mesmo Worker. Antes, rode `npm install` também em `../frontend`.
 
     npx wrangler login
     npx wrangler d1 create simulados        # copie o database_id para wrangler.jsonc

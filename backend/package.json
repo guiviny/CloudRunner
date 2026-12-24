@@ -2,30 +2,26 @@
   "name": "simulados-backend",
   "private": true,
   "type": "module",
-  "imports": {
-    "#Api/*": "./src/Api/*.ts",
-    "#Application/*": "./src/Application/*.ts",
-    "#Domain/*": "./src/Domain/*.ts",
-    "#Infrastructure/*": "./src/Infrastructure/*.ts"
-  },
   "scripts": {
+    "predev": "node -e \"fs.mkdirSync('../frontend/dist', { recursive: true })\"",
     "dev": "wrangler dev",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:migrar": "wrangler d1 migrations apply DB --local",
-    "db:exemplo": "wrangler d1 execute DB --local --file src/Infrastructure/Data/Seeds/questoes.sql",
+    "db:exemplo": "wrangler d1 execute DB --local --file seeds/questoes.sql",
     "db:migrar:producao": "wrangler d1 migrations apply DB --remote",
+    "predeploy": "npm --prefix ../frontend run build",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "@hono/zod-validator": "^0.9.2",
+    "@hono/swagger-ui": "^0.6.4",
+    "@hono/zod-openapi": "^1.6.5",
     "hono": "^5.0.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@cloudflare/workers-types": "^5.20261217.1",
-    "esbuild": "^0.28.2",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
