@@ -1,0 +1,53 @@
+Licença do CloudRunner
+
+Copyright (c) 2026 Guilherme (github.com/guiviny). Todos os direitos reservados.
+
+"Projeto" é o CloudRunner: o código, os textos, as questões, os logos, os
+mascotes e os demais arquivos deste repositório.
+
+1. O que é permitido
+
+   a) Ler o código e estudá-lo.
+   b) Fazer fork no GitHub, clonar, modificar e executar o Projeto em ambiente
+      local ou de testes, somente para preparar, testar e enviar contribuições
+      ao repositório original.
+
+   Os forks e as cópias devem manter esta licença e o aviso de copyright.
+
+2. O que exige autorização prévia e por escrito do titular
+
+   a) Usar o Projeto, inteiro ou em parte, em outro produto, site ou serviço,
+      com ou sem fins comerciais.
+   b) Hospedar ou oferecer o Projeto, ou uma versão modificada, ao público.
+   c) Redistribuir, republicar, vender ou sublicenciar o Projeto, fora do fork
+      permitido no item 1.
+   d) Usar o nome, os logos ou os mascotes do CloudRunner para identificar
+      outro produto.
+
+3. Contribuições
+
+   Quem envia uma contribuição continua autor dela e concede ao titular uma
+   licença mundial, gratuita, não exclusiva, irrevogável e por todo o prazo de
+   proteção dos direitos autorais, para usar, modificar, publicar, distribuir,
+   sublicenciar e relicenciar essa contribuição como parte do Projeto. Quem
+   contribui declara que tem o direito de conceder essa licença.
+
+4. Componentes de terceiros
+
+   As dependências e os demais materiais de terceiros seguem as próprias
+   licenças. As marcas citadas pertencem aos seus donos.
+
+5. Direitos preservados
+
+   Esta licença não limita os direitos garantidos por lei nem os que os Termos
+   de Serviço do GitHub dão aos usuários da plataforma.
+
+6. Fim da permissão
+
+   Descumprir estes termos encerra as permissões do item 1.
+
+7. Sem garantia
+
+   O Projeto é fornecido "no estado em que se encontra", sem garantias de
+   qualquer tipo. Na medida permitida por lei, o titular não responde por danos
+   decorrentes do seu uso.

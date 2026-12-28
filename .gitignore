@@ -1,0 +1,41 @@
+# O site é outro projeto, com repositório próprio
+/frontend/
+
+# Segredos e configuração local
+.dev.vars*
+.env*
+!.dev.vars.example
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Dependências, compilação e testes
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Cache do wrangler, com o id e o nome da conta Cloudflare
+.wrangler/
+
+# Registros e bancos locais
+*.log
+*.sqlite*
+*.db
+
+# Sistema, editores e configuração pessoal do Claude Code
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+.claude/settings.local.json
+.claude/worktrees/
+
+# O banco de questões tem o gabarito do site: nunca versione
+backend/seeds/*
+!backend/seeds/questoes.sql
+/backend/*.sql
+*.csv

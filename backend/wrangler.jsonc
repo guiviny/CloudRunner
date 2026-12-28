@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "simulados",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Sem endereço público: só o site chega aqui, pelo service binding
+  "workers_dev": false,
+  "preview_urls": false,
+  "ratelimits": [
+    // Primeira barreira, aproximada, ao início de provas. O limite exato é contado no banco: LIMITES_DE_INICIO, em prova.ts
+    { "name": "LIMITE_DE_PROVAS", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    // Teto por rede em toda a API. Só contém rajadas: não protege a cota diária do plano, porque 300 por minuto,
+    // o dia todo, dariam 432 mil pedidos, e o Free tem 100 mil
+    { "name": "LIMITE_DE_PEDIDOS", "namespace_id": "1002", "simple": { "limit": 300, "period": 60 } },
+    // Por rede: cada sorteio, no estudo ou ao iniciar uma prova, lê até 65 questões inteiras
+    { "name": "LIMITE_DE_SORTEIOS", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } },
+    // Por conta: respostas do estudo, favoritas e reportes gravam no banco, que tem a menor cota do plano
+    { "name": "LIMITE_DE_GRAVACOES", "namespace_id": "1004", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // Fica na frente do Worker e não diferencia usuários. O que pode ser guardado está em src/shared/api/cache.ts
+  "cache": { "enabled": true },
+  // Todo dia às 4h de Brasília, apaga as provas, as entregas de visitante e as sessões vencidas
+  "triggers": { "crons": ["0 7 * * *"] },
+  "d1_databases": [
+    // preview_database_id mantém o banco local separado, onde já estava
+    { "binding": "DB", "database_name": "simulados", "database_id": "ff0ffb28-ec59-4efd-bb28-e263ab1a0ccc", "preview_database_id": "DB", "migrations_dir": "migrations" }
+  ]
+}
